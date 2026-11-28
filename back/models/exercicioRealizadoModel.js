@@ -5,9 +5,9 @@ class ExercicioRealizadoModel extends BaseModel {
         super('ExercicioRealizado', [
             'id_registro',
             'id_exercicio',
-            'carga_realizada',
-            'series_realizadas',
-            'repeticoes_realizadas',
+            'carga',
+            'series',
+            'repeticoes',
             'concluido'
         ])
     }

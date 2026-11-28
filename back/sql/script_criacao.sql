@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS admin(
 
 CREATE TABLE IF NOT EXISTS exercicio(
     id_exercicio INT PRIMARY KEY AUTO_INCREMENT,
-    nome VARCHAR(20) NOT NULL,
+    nome VARCHAR(50) NOT NULL,
     video VARCHAR(260)
 );
 
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS RegistroDeTreino(
 CREATE TABLE IF NOT EXISTS ExercicioFicha(
     id_exercicio INT NOT NULL,
     id_ficha INT NOT NULL,
-    carga INT NOT NULL,
+    carga DECIMAL(6, 2) NOT NULL,
     series INT NOT NULL,
     repeticoes INT NOT NULL,
     ordem INT NOT NULL,
@@ -75,17 +75,16 @@ CREATE TABLE IF NOT EXISTS ExercicioFicha(
 );
 
 CREATE TABLE IF NOT EXISTS ExercicioRealizado(
-    id_realizado INT PRIMARY KEY AUTO_INCREMENT,
     id_registro INT NOT NULL,
     id_exercicio INT NOT NULL,
-    carga_realizada DECIMAL(6, 2) NOT NULL,
-    series_realizadas INT NOT NULL,
-    repeticoes_realizadas INT NOT NULL,
+    carga DECIMAL(6, 2) NOT NULL,
+    series INT NOT NULL,
+    repeticoes INT NOT NULL,
     concluido BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY(id_registro, id_exercicio),
     FOREIGN KEY (id_registro) REFERENCES RegistroDeTreino(id_registro)
         ON DELETE CASCADE,
-    FOREIGN KEY (id_exercicio) REFERENCES exercicio(id_exercicio),
-    UNIQUE (id_registro, id_exercicio)
+    FOREIGN KEY (id_exercicio) REFERENCES exercicio(id_exercicio)
 );
 
 CREATE TABLE IF NOT EXISTS plano(
@@ -274,7 +273,7 @@ VALUES
 ('2026-06-19', 1, '08:15:00', '01:11:00');
 
 INSERT IGNORE INTO ExercicioRealizado
-(id_registro, id_exercicio, carga_realizada, series_realizadas, repeticoes_realizadas, concluido)
+(id_registro, id_exercicio, carga, series, repeticoes, concluido)
 VALUES
 
 (1, 1, 25, 3, 12, TRUE),
