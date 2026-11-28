@@ -176,8 +176,9 @@ VALUES
 
 INSERT IGNORE INTO plano (valor_mensal, nome, efetivo)
 VALUES
-(89.90, 'Mensal', TRUE),
-(254.70, 'Trimestral', TRUE);
+(89.90, 'Gold', TRUE),
+(129.90, 'Pro', TRUE),
+(149.90, 'Black', TRUE);
 
 INSERT IGNORE INTO FichaDeTreino
 (id_ficha, CPF, letra, foco, tipo, validade)

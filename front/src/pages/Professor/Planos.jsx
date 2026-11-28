@@ -121,20 +121,6 @@ export default function Planos({ user, setUser }) {
             className="mt-8 grid gap-4 rounded-2xl bg-white p-6 shadow-sm md:grid-cols-[1fr_2fr_1fr_auto]"
           >
             <label className="text-sm font-semibold">
-              ID do plano
-              <input
-                type="number"
-                name="id_plano"
-                min="1"
-                step="1"
-                required
-                disabled={planoEmEdicao !== null}
-                value={formulario.id_plano}
-                onChange={atualizarCampo}
-                className="mt-2 w-full rounded-xl border border-[#111310]/10 px-4 py-3 font-normal outline-none focus:border-[#a6ee1f]"
-              />
-            </label>
-            <label className="text-sm font-semibold">
               Nome
               <input
                 type="text"
