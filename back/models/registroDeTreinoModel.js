@@ -33,11 +33,11 @@ class RegistroDeTreinoModel extends BaseModel {
             er.concluido,
             ef.ordem
          FROM RegistroDeTreino rt
-         LEFT JOIN ExercicioRealizado er
+         INNER JOIN ExercicioRealizado er
             ON rt.id_registro = er.id_registro
-         LEFT JOIN exercicio e
+         INNER JOIN exercicio e
             ON er.id_exercicio = e.id_exercicio
-         LEFT JOIN ExercicioFicha ef
+         INNER JOIN ExercicioFicha ef
             ON ef.id_ficha = rt.id_ficha
             AND ef.id_exercicio = er.id_exercicio
          WHERE rt.id_ficha = ?

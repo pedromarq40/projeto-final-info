@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken'
 
 const JWT_SECRET = process.env.JWT
-const COOKIE_NAME = process.env.COOKIE || 'token'
+const COOKIE_NAME = process.env.COOKIE
 
 function getUserFromCookie(req) {
   const token = req.cookies && req.cookies[COOKIE_NAME]
@@ -22,11 +22,11 @@ export function auth(req, res, next) {
   }
 
   req.user = user
-  next();
+  next()
 }
 
 export function inverseAuth(req, res, next) {
-  const user = getUserFromCookie(req);
+  const user = getUserFromCookie(req)
 
   if (user) {
     return res.status(403).json({ message: "Você já está autenticado." })
