@@ -4,6 +4,7 @@ import api from './api/api.js'
 import Protected from './components/Protected.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Login from './pages/Login.jsx'
+import EsqueceuSenha from './pages/EsqueceuSenha.jsx'
 import Cadastro from './pages/Cadastro.jsx'
 import Home from './pages/Home.jsx'
 import Alunos from './pages/Professor/Alunos.jsx'
@@ -56,6 +57,17 @@ export default function App() {
                         <Protected
                             children={<Login setUser={setUser} />}
                             condition={!isAuth}
+                        />
+                    }
+                />
+
+                <Route
+                    path="/esqueci-senha"
+                    element={
+                        <Protected
+                            children={<EsqueceuSenha/>}
+                            condition={!isAuth}
+                            redirectTo="/"
                         />
                     }
                 />
