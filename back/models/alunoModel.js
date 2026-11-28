@@ -65,6 +65,29 @@ class AlunoModel extends BaseModel {
 
     return await this.atualizar(dadosFiltrados, { CPF })
 }
+async alterarSenha(CPF, senhaAtual, novaSenha) {
+    const [alunos] = await this.db.execute(
+        'SELECT senha FROM aluno WHERE CPF = ?',
+        [CPF]
+    )
+
+    if (alunos.length === 0) {
+        throw new Error('Aluno não encontrado')
+    }
+
+    const senhaValida = await bcrypt.compare(senhaAtual, alunos[0].senha)
+
+    if (!senhaValida) {
+        throw new Error('Senha atual incorreta')
+    }
+
+    const senhaHash = await this.hashPassword(novaSenha)
+
+    return await this.db.execute(
+        'UPDATE aluno SET senha = ? WHERE CPF = ?',
+        [senhaHash, CPF]
+    )
+}
 }
 
 export default AlunoModel

@@ -113,6 +113,56 @@ secure: process.env.NODE_ENV === 'production',
             res.status(500).json({ error: err.message })
         }
     }
+ 
+    static async alterarSenha(req, res) {
+    try {
+        if (req.user.role !== 'aluno') {
+            return res.status(403).json({
+                error: 'Acesso permitido somente para alunos'
+            })
+        }
+
+        const { senhaAtual, novaSenha, confirmarSenha } = req.body
+
+        if (!senhaAtual || !novaSenha || !confirmarSenha) {
+            return res.status(400).json({
+                error: 'Preencha todos os campos'
+            })
+        }
+
+        if (novaSenha !== confirmarSenha) {
+            return res.status(400).json({
+                error: 'A confirmação da senha não corresponde'
+            })
+        }
+
+        if (novaSenha.length < 6) {
+            return res.status(400).json({
+                error: 'A nova senha deve ter pelo menos 6 caracteres'
+            })
+        }
+
+        await this.model.alterarSenha(
+            req.user.id,
+            senhaAtual,
+            novaSenha
+        )
+
+        res.status(200).json({
+            message: 'Senha alterada com sucesso'
+        })
+
+    } catch (err) {
+        const status =
+            err.message === 'Senha atual incorreta' ? 401 :
+            err.message === 'Aluno não encontrado' ? 404 : 500
+
+        res.status(status).json({
+            error: err.message
+        })
+    }
+}
+
     static async deletar(req, res) {
     try {
         if (req.user.role !== 'aluno') {

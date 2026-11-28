@@ -1,59 +1,74 @@
-import { useEffect, useState } from "react"
-import api from "../../api/api.js"
-import Aside from "../../components/Aside.jsx"
+import { useEffect, useState } from "react";
+import api from "../../api/api.js";
+import Aside from "../../components/Aside.jsx";
 
 export default function Mensalidade({ user, setUser }) {
-  const [mensalidades, setMensalidades] = useState([])
-  const [mensagem, setMensagem] = useState("")
-  const [carregando, setCarregando] = useState(true)
+  const [mensalidades, setMensalidades] = useState([]);
+  const [mensagem, setMensagem] = useState("");
+  const [carregando, setCarregando] = useState(true);
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const itensPorPagina = 10;
+  const [busca, setBusca] = useState("");
+  const [filtroStatus, setFiltroStatus] = useState("");
 
   async function carregarMensalidades() {
     try {
-      const resposta = await api.get("/mensalidades/minhas")
-      setMensalidades(resposta.data)
+      const resposta = await api.get("/mensalidades/minhas");
+      setMensalidades(resposta.data);
     } catch (err) {
-      setMensagem(err.response?.data?.error || "Erro ao carregar mensalidades")
+      setMensagem(err.response?.data?.error || "Erro ao carregar mensalidades");
     } finally {
-      setCarregando(false)
+      setCarregando(false);
     }
   }
 
   useEffect(() => {
-    carregarMensalidades()
-  }, [])
+    carregarMensalidades();
+  }, []);
 
   async function pagarMensalidade(mensalidade) {
-    setMensagem("")
+    setMensagem("");
 
     try {
       await api.put("/mensalidades/pagar", {
         data_geracao: mensalidade.data_geracao,
         id_plano: mensalidade.id_plano,
-      })
+      });
 
-      setMensagem("Pagamento registrado com sucesso!")
-      carregarMensalidades()
+      setMensagem("Pagamento registrado com sucesso!");
+      carregarMensalidades();
     } catch (err) {
-      setMensagem(err.response?.data?.error || "Erro ao registrar pagamento")
+      setMensagem(err.response?.data?.error || "Erro ao registrar pagamento");
     }
   }
 
   function formatarData(data) {
-    if (!data) return "-"
+    if (!data) return "-";
 
-    const dataFormatada = new Date(data)
+    const dataFormatada = new Date(data);
     return dataFormatada.toLocaleDateString("pt-BR", {
       timeZone: "UTC",
-    })
+    });
   }
 
   function formatarValor(valor) {
     return Number(valor).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
-    })
+    });
   }
+  const mensalidadesFiltradas = mensalidades.filter(
+    (mensalidade) =>
+      mensalidade.plano.toLowerCase().includes(busca.toLowerCase()) &&
+      (filtroStatus === "" || mensalidade.status === filtroStatus),
+  );
 
+  const totalPaginas = Math.ceil(mensalidadesFiltradas.length / itensPorPagina);
+
+  const mensalidadesPaginadas = mensalidadesFiltradas.slice(
+    (paginaAtual - 1) * itensPorPagina,
+    paginaAtual * itensPorPagina,
+  );
   return (
     <div className="flex min-h-screen bg-[#f3f5ef] pb-20 text-[#111310] md:pb-0">
       <Aside user={user} setUser={setUser} />
@@ -78,10 +93,36 @@ export default function Mensalidade({ user, setUser }) {
 
           <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="text-xl font-bold">Histórico de mensalidades</h2>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <input
+                type="text"
+                placeholder="Buscar por plano..."
+                value={busca}
+                onChange={(e) => {
+                  setBusca(e.target.value);
+                  setPaginaAtual(1);
+                }}
+                className="flex-1 rounded-lg border p-3"
+              />
 
+              <select
+                value={filtroStatus}
+                onChange={(e) => {
+                  setFiltroStatus(e.target.value);
+                  setPaginaAtual(1);
+                }}
+                className="rounded-lg border p-3"
+              >
+                <option value="">Todos os status</option>
+                <option value="paga">Paga</option>
+                <option value="pendente">Pendente</option>
+                <option value="atrasada">Atrasada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </div>
             {carregando ? (
               <p className="mt-4 text-gray-500">Carregando...</p>
-            ) : mensalidades.length === 0 ? (
+            ) : mensalidadesFiltradas.length === 0 ? (
               <p className="mt-4 text-gray-500">
                 Nenhuma mensalidade encontrada.
               </p>
@@ -100,9 +141,9 @@ export default function Mensalidade({ user, setUser }) {
                   </thead>
 
                   <tbody>
-                    {mensalidades.map((mensalidade) => (
+                    {mensalidadesPaginadas.map((mensalidade, index) => (
                       <tr
-                        key={`${mensalidade.data_geracao}-${mensalidade.id_plano}`}
+                       key={`${mensalidade.data_geracao}-${mensalidade.id_plano}-${index}`}
                         className="border-b border-gray-100"
                       >
                         <td className="px-4 py-3">{mensalidade.plano}</td>
@@ -154,11 +195,33 @@ export default function Mensalidade({ user, setUser }) {
                     ))}
                   </tbody>
                 </table>
+
+                <div className="mt-6 flex items-center justify-between">
+                  <button
+                    onClick={() => setPaginaAtual(paginaAtual - 1)}
+                    disabled={paginaAtual === 1}
+                    className="rounded-lg bg-[#a6ee1f] px-4 py-2 font-semibold disabled:opacity-50"
+                  >
+                    Anterior
+                  </button>
+
+                  <span className="text-sm text-gray-500">
+                    Página {paginaAtual} de {totalPaginas}
+                  </span>
+
+                  <button
+                    onClick={() => setPaginaAtual(paginaAtual + 1)}
+                    disabled={paginaAtual >= totalPaginas}
+                    className="rounded-lg bg-[#a6ee1f] px-4 py-2 font-semibold disabled:opacity-50"
+                  >
+                    Próxima
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       </main>
     </div>
-  )
+  );
 }

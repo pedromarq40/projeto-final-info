@@ -83,7 +83,7 @@ class AssinaturaModel extends BaseModel {
     }
 }
 
-    async trocar(CPF, id_plano, duracao_meses) {
+   async contratar(CPF, id_plano, duracao_meses) {
         const conexao = await this.db.getConnection()
 
         try {

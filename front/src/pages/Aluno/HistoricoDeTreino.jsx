@@ -1,3 +1,4 @@
+import { useState } from "react"
 import Aside from "../../components/Aside.jsx"
 import useRegistrosDeTreino from "../../hooks/useRegistrosDeTreino.js"
 import {
@@ -8,7 +9,37 @@ import {
 
 export default function HistoricoDeTreino({ user, setUser }) {
   const { registros, carregando, erro } = useRegistrosDeTreino()
+  const [paginaAtual, setPaginaAtual] = useState(1)
+  const itensPorPagina = 10
+  const [busca, setBusca] = useState("")
+  const [dataInicial, setDataInicial] = useState("")
+  const [dataFinal, setDataFinal] = useState("")
+  
 
+    const registrosFiltrados = registros.filter((registro) => {
+    const data = String(registro.data_registro).slice(0, 10)
+
+    const correspondeBusca =
+      busca.trim() === "" ||
+      registro.exercicios.some((exercicio) =>
+        exercicio.exercicio.toLowerCase().includes(busca.toLowerCase().trim())
+      )
+
+    const correspondeDataInicial =
+      dataInicial === "" || data >= dataInicial
+
+    const correspondeDataFinal =
+      dataFinal === "" || data <= dataFinal
+
+    return correspondeBusca && correspondeDataInicial && correspondeDataFinal
+  })
+
+  const totalPaginas = Math.ceil(registrosFiltrados.length / itensPorPagina)
+
+  const registrosPaginados = registrosFiltrados.slice(
+    (paginaAtual - 1) * itensPorPagina,
+    paginaAtual * itensPorPagina
+  )
   return (
     <div className="flex min-h-screen bg-[#f3f5ef] pb-20 text-[#111310] md:pb-0">
       <Aside user={user} setUser={setUser} />
@@ -19,7 +50,53 @@ export default function HistoricoDeTreino({ user, setUser }) {
           <p className="mt-2 text-sm text-[#111310]/60">
             Consulte seus treinos registrados e os exercícios realizados.
           </p>
+          <div className="mt-6 grid gap-4 rounded-2xl bg-white p-5 shadow-sm sm:grid-cols-3">
+            <div>
+              <label className="mb-2 block text-sm font-semibold">
+                Buscar exercício
+              </label>
+              <input
+                type="text"
+                placeholder="Nome do exercício..."
+                value={busca}
+                onChange={(e) => {
+                  setBusca(e.target.value)
+                  setPaginaAtual(1)
+                }}
+                className="w-full rounded-lg border p-3"
+              />
+            </div>
 
+            <div>
+              <label className="mb-2 block text-sm font-semibold">
+                Data inicial
+              </label>
+              <input
+                type="date"
+                value={dataInicial}
+                onChange={(e) => {
+                  setDataInicial(e.target.value)
+                  setPaginaAtual(1)
+                }}
+                className="w-full rounded-lg border p-3"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold">
+                Data final
+              </label>
+              <input
+                type="date"
+                value={dataFinal}
+                onChange={(e) => {
+                  setDataFinal(e.target.value)
+                  setPaginaAtual(1)
+                }}
+                className="w-full rounded-lg border p-3"
+              />
+            </div>
+          </div>
           {erro && (
             <p role="alert" className="mt-8 rounded-xl bg-red-50 p-5 text-red-700">
               {erro}
@@ -28,13 +105,13 @@ export default function HistoricoDeTreino({ user, setUser }) {
 
           {carregando ? (
             <p className="mt-8 text-gray-500">Carregando histórico...</p>
-          ) : !erro && registros.length === 0 ? (
+         ) : erro ? null : registrosFiltrados.length === 0 ? (
             <p className="mt-8 rounded-2xl bg-white p-6 text-gray-500 shadow-sm">
-              Nenhum treino registrado ainda.
+             Nenhum treino encontrado.
             </p>
           ) : (
             <div className="mt-8 space-y-5">
-              {registros.map((registro) => (
+             {registrosPaginados.map((registro) => (
                 <article
                   key={registro.id_registro}
                   className="rounded-2xl bg-white p-6 shadow-sm"
@@ -89,8 +166,30 @@ export default function HistoricoDeTreino({ user, setUser }) {
                       ))}
                     </ol>
                   )}
-                </article>
+                              </article>
               ))}
+
+              <div className="mt-6 flex items-center justify-between">
+                <button
+                  onClick={() => setPaginaAtual(paginaAtual - 1)}
+                  disabled={paginaAtual === 1}
+                  className="rounded-lg bg-[#a6ee1f] px-4 py-2 font-semibold disabled:opacity-50"
+                >
+                  Anterior
+                </button>
+
+                <span className="text-sm text-gray-500">
+                  Página {paginaAtual} de {totalPaginas}
+                </span>
+
+                <button
+                  onClick={() => setPaginaAtual(paginaAtual + 1)}
+                  disabled={paginaAtual >= totalPaginas}
+                  className="rounded-lg bg-[#a6ee1f] px-4 py-2 font-semibold disabled:opacity-50"
+                >
+                  Próxima
+                </button>
+              </div>
             </div>
           )}
         </div>
