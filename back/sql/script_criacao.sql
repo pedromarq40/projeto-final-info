@@ -401,28 +401,83 @@ VALUES
 
 INSERT IGNORE INTO assinatura
 (id_plano, CPF, data_assinatura, data_vencimento)
-VALUES
-(1, '42436989532', '2026-11-01', '2026-12-01'),
-(2, '24004054419', '2026-11-02', '2027-02-02'),
-(1, '16097074603', '2026-11-03', '2026-12-03'),
-(2, '67746172555', '2026-11-04', '2027-02-04'),
-(1, '97171022102', '2026-11-05', '2026-12-05'),
-(2, '63061524908', '2026-11-06', '2027-02-06'),
-(1, '20573419094', '2026-11-07', '2026-12-07'),
-(2, '53884085662', '2026-11-08', '2027-02-08'),
-(1, '81529643710', '2026-11-09', '2026-12-09'),
-(2, '39275816420', '2026-11-10', '2027-02-10');
+SELECT planos.id_plano,
+       sementes.CPF,
+       DATE_SUB(CURDATE(), INTERVAL 1 MONTH),
+       DATE_ADD(
+           DATE_SUB(CURDATE(), INTERVAL 1 MONTH),
+           INTERVAL sementes.duracao_meses MONTH
+       )
+FROM (
+    SELECT 'Gold' AS plano, '42436989532' AS CPF, 1 AS duracao_meses
+    UNION ALL SELECT 'Pro', '24004054419', 3
+    UNION ALL SELECT 'Gold', '16097074603', 1
+    UNION ALL SELECT 'Pro', '67746172555', 3
+    UNION ALL SELECT 'Gold', '97171022102', 1
+    UNION ALL SELECT 'Pro', '63061524908', 3
+    UNION ALL SELECT 'Gold', '20573419094', 1
+    UNION ALL SELECT 'Pro', '53884085662', 3
+    UNION ALL SELECT 'Gold', '81529643710', 1
+    UNION ALL SELECT 'Pro', '39275816420', 3
+) AS sementes
+JOIN (
+    SELECT nome, MIN(id_plano) AS id_plano
+    FROM plano
+    WHERE efetivo = TRUE
+    GROUP BY nome
+) AS planos ON planos.nome = sementes.plano;
 
 INSERT IGNORE INTO mensalidade
 (data_geracao, CPF, id_plano, valor, vencimento, data_pagamento, status)
-VALUES
-('2026-11-01', '42436989532', 1, 89.90, '2026-12-01', NULL, 'pendente'),
-('2026-11-01', '24004054419', 2, 254.70, '2027-02-02', NULL, 'pendente'),
-('2026-11-01', '16097074603', 1, 89.90, '2026-12-03', NULL, 'pendente'),
-('2026-11-01', '67746172555', 2, 254.70, '2027-02-04', NULL, 'pendente'),
-('2026-11-01', '97171022102', 1, 89.90, '2026-12-05', NULL, 'pendente'),
-('2026-11-01', '63061524908', 2, 254.70, '2027-02-06', NULL, 'pendente'),
-('2026-11-01', '20573419094', 1, 89.90, '2026-12-07', NULL, 'pendente'),
-('2026-11-01', '53884085662', 2, 254.70, '2027-02-08', NULL, 'pendente'),
-('2026-11-01', '81529643710', 1, 89.90, '2026-12-09', NULL, 'pendente'),
-('2026-11-01', '39275816420', 2, 254.70, '2027-02-10', NULL, 'pendente');
+SELECT DATE_ADD(a.data_assinatura, INTERVAL parcelas.mes MONTH),
+       a.CPF,
+       a.id_plano,
+       p.valor_mensal,
+       DATE_ADD(
+           DATE_ADD(a.data_assinatura, INTERVAL parcelas.mes MONTH),
+           INTERVAL 9 DAY
+       ),
+       CASE
+           WHEN a.CPF IN ('16097074603', '97171022102', '53884085662', '81529643710')
+                AND parcelas.mes = 0
+           THEN DATE_ADD(
+               DATE_ADD(a.data_assinatura, INTERVAL parcelas.mes MONTH),
+               INTERVAL 11 DAY
+           )
+           ELSE NULL
+       END,
+       CASE
+           WHEN a.CPF IN ('16097074603', '97171022102', '53884085662', '81529643710')
+                AND parcelas.mes = 0
+           THEN 'paga'
+           ELSE 'pendente'
+       END
+FROM assinatura a
+JOIN plano p ON p.id_plano = a.id_plano
+JOIN (
+    SELECT 0 AS mes
+    UNION ALL SELECT 1
+    UNION ALL SELECT 2
+    UNION ALL SELECT 3
+    UNION ALL SELECT 4
+    UNION ALL SELECT 5
+    UNION ALL SELECT 6
+    UNION ALL SELECT 7
+    UNION ALL SELECT 8
+    UNION ALL SELECT 9
+    UNION ALL SELECT 10
+    UNION ALL SELECT 11
+) AS parcelas
+    ON parcelas.mes < TIMESTAMPDIFF(MONTH, a.data_assinatura, a.data_vencimento)
+WHERE a.CPF IN (
+    '42436989532',
+    '24004054419',
+    '16097074603',
+    '67746172555',
+    '97171022102',
+    '63061524908',
+    '20573419094',
+    '53884085662',
+    '81529643710',
+    '39275816420'
+);
