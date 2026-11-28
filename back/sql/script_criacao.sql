@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS ExercicioRealizado(
 );
 
 CREATE TABLE IF NOT EXISTS plano(
-    id_plano INT PRIMARY KEY,
+    id_plano INT PRIMARY KEY AUTO_INCREMENT,
     valor_mensal DECIMAL(10, 2) NOT NULL,
     nome VARCHAR(15) NOT NULL,
     efetivo BOOLEAN NOT NULL DEFAULT TRUE
@@ -131,16 +131,16 @@ VALUES (
 INSERT IGNORE INTO professor
 (CPF, email, nome_completo, telefone, data_criacao, senha, especializacao)
 VALUES
-('18922826827', 'marcos@gmail.com', 'Marcos Oliveira', '82987641392', '2026-03-10', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Musculacao'),
-('83568803518', 'fernanda@gmail.com', 'Fernanda Lima', '82991280547', '2026-03-12', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Pilates'),
-('97362046340', 'roberto@gmail.com', 'Roberto Costa', '82984523916', '2026-03-15', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Musculacao'),
-('66951360413', 'juliana@gmail.com', 'Juliana Alves', '82993361704', '2026-03-18', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Ginastica'),
-('03903794686', 'pedro@gmail.com', 'Pedro Martins', '82988752063', '2026-03-20', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Musculacao'),
-('44327115231', 'camila@gmail.com', 'Camila Souza', '82992047615', '2026-03-22', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Pilates'),
-('18097300400', 'andre@gmail.com', 'Andre Ribeiro', '82985416297', '2026-03-25', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Musculacao'),
-('12978444754', 'patricia@gmail.com', 'Patricia Gomes', '82997603158', '2026-03-28', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Ginastica'),
-('58264193720', 'lucas@gmail.com', 'Lucas Ferreira', '82976381542', '2026-03-30', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Musculacao'),
-('74192563810', 'mariana@gmail.com', 'Mariana Santos', '82968129453', '2026-04-02', '$2b$10$EigMBj5mdfJZN2J.akIZOudnJuHqZRpyhJhxTXco5hmJkAu1D3PUy', 'Pilates');
+('18922826827', 'marcos@gmail.com', 'Marcos Oliveira', '82987641392', '2026-03-10', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Musculacao'),
+('83568803518', 'fernanda@gmail.com', 'Fernanda Lima', '82991280547', '2026-03-12', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Pilates'),
+('97362046340', 'roberto@gmail.com', 'Roberto Costa', '82984523916', '2026-03-15', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Musculacao'),
+('66951360413', 'juliana@gmail.com', 'Juliana Alves', '82993361704', '2026-03-18', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Ginastica'),
+('03903794686', 'pedro@gmail.com', 'Pedro Martins', '82988752063', '2026-03-20', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Musculacao'),
+('44327115231', 'camila@gmail.com', 'Camila Souza', '82992047615', '2026-03-22', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Pilates'),
+('18097300400', 'andre@gmail.com', 'Andre Ribeiro', '82985416297', '2026-03-25', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Musculacao'),
+('12978444754', 'patricia@gmail.com', 'Patricia Gomes', '82997603158', '2026-03-28', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Ginastica'),
+('58264193720', 'lucas@gmail.com', 'Lucas Ferreira', '82976381542', '2026-03-30', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Musculacao'),
+('74192563810', 'mariana@gmail.com', 'Mariana Santos', '82968129453', '2026-04-02', '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG', 'Pilates');
 
 INSERT IGNORE INTO aluno
 (CPF, altura, peso, problemas_saude, email, nome_completo, telefone, data_criacao, senha)
@@ -161,23 +161,23 @@ SET senha = '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG'
 WHERE email = 'admin@gmail.com';
 
 INSERT IGNORE INTO exercicio
-(id_exercicio, nome, video)
+(nome, video)
 VALUES
-(1, 'Supino reto', 'https://youtu.be/fG_03xSzT2s?si=TrAU4IGX_Nonouii'),
-(2, 'Agachamento livre', 'https://youtube.com/shorts/JWFljl14kSc?si=g8X_HvuZcONSD2OV'),
-(3, 'Rosca direta', 'https://youtube.com/shorts/Yp-SuCCqui8?si=2IQELO8U0n6f0w_7'),
-(4, 'Remada baixa', 'https://www.youtube.com/shorts/zw0lUIPCq-U?feature=share'),
-(5, 'Puxada frontal', 'https://www.youtube.com/shorts/_2MfZAj98tk?feature=share'),
-(6, 'Leg press', 'https://www.youtube.com/shorts/NY5fw4Zaofg?feature=share'),
-(7, 'Cadeira extensora', 'https://www.youtube.com/shorts/PzIfB9MiiX8?feature=share'),
-(8, 'Mesa flexora', 'https://www.youtube.com/shorts/IXg1PQ_5gmw?feature=share'),
-(9, 'Desenvolvimento com halteres', 'https://www.youtube.com/shorts/5I7ogOjvdnc?feature=share'),
-(10, 'Elevacao lateral', 'https://www.youtube.com/shorts/ot9nwSC1JnA?feature=share');
+('Supino reto', 'https://youtu.be/fG_03xSzT2s?si=TrAU4IGX_Nonouii'),
+('Agachamento livre', 'https://youtube.com/shorts/JWFljl14kSc?si=g8X_HvuZcONSD2OV'),
+('Rosca direta', 'https://youtube.com/shorts/Yp-SuCCqui8?si=2IQELO8U0n6f0w_7'),
+('Remada baixa', 'https://www.youtube.com/shorts/zw0lUIPCq-U?feature=share'),
+('Puxada frontal', 'https://www.youtube.com/shorts/_2MfZAj98tk?feature=share'),
+('Leg press', 'https://www.youtube.com/shorts/NY5fw4Zaofg?feature=share'),
+('Cadeira extensora', 'https://www.youtube.com/shorts/PzIfB9MiiX8?feature=share'),
+('Mesa flexora', 'https://www.youtube.com/shorts/IXg1PQ_5gmw?feature=share'),
+('Desenvolvimento com halteres', 'https://www.youtube.com/shorts/5I7ogOjvdnc?feature=share'),
+('Elevacao lateral', 'https://www.youtube.com/shorts/ot9nwSC1JnA?feature=share');
 
-INSERT IGNORE INTO plano (id_plano, valor_mensal, nome, efetivo)
+INSERT IGNORE INTO plano (valor_mensal, nome, efetivo)
 VALUES
-(1, 89.90, 'Mensal', TRUE),
-(2, 254.70, 'Trimestral', TRUE);
+(89.90, 'Mensal', TRUE),
+(254.70, 'Trimestral', TRUE);
 
 INSERT IGNORE INTO FichaDeTreino
 (id_ficha, CPF, letra, foco, tipo, validade)
