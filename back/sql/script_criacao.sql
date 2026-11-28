@@ -160,25 +160,46 @@ UPDATE admin
 SET senha = '$2b$10$ZRknfTE0Qahv2kT0YOYaVeR38QqXojx2XulLe3SAIxJYzzaeONABG'
 WHERE email = 'admin@gmail.com';
 
-INSERT IGNORE INTO exercicio
-(nome, video)
-VALUES
-('Supino reto', 'https://youtu.be/fG_03xSzT2s?si=TrAU4IGX_Nonouii'),
-('Agachamento livre', 'https://youtube.com/shorts/JWFljl14kSc?si=g8X_HvuZcONSD2OV'),
-('Rosca direta', 'https://youtube.com/shorts/Yp-SuCCqui8?si=2IQELO8U0n6f0w_7'),
-('Remada baixa', 'https://www.youtube.com/shorts/zw0lUIPCq-U?feature=share'),
-('Puxada frontal', 'https://www.youtube.com/shorts/_2MfZAj98tk?feature=share'),
-('Leg press', 'https://www.youtube.com/shorts/NY5fw4Zaofg?feature=share'),
-('Cadeira extensora', 'https://www.youtube.com/shorts/PzIfB9MiiX8?feature=share'),
-('Mesa flexora', 'https://www.youtube.com/shorts/IXg1PQ_5gmw?feature=share'),
-('Desenvolvimento com halteres', 'https://www.youtube.com/shorts/5I7ogOjvdnc?feature=share'),
-('Elevacao lateral', 'https://www.youtube.com/shorts/ot9nwSC1JnA?feature=share');
+INSERT INTO exercicio (nome, video)
+SELECT 'Supino reto', 'https://youtu.be/fG_03xSzT2s?si=TrAU4IGX_Nonouii'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Supino reto')
+UNION ALL
+SELECT 'Agachamento livre', 'https://youtube.com/shorts/JWFljl14kSc?si=g8X_HvuZcONSD2OV'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Agachamento livre')
+UNION ALL
+SELECT 'Rosca direta', 'https://youtube.com/shorts/Yp-SuCCqui8?si=2IQELO8U0n6f0w_7'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Rosca direta')
+UNION ALL
+SELECT 'Remada baixa', 'https://www.youtube.com/shorts/zw0lUIPCq-U?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Remada baixa')
+UNION ALL
+SELECT 'Puxada frontal', 'https://www.youtube.com/shorts/_2MfZAj98tk?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Puxada frontal')
+UNION ALL
+SELECT 'Leg press', 'https://www.youtube.com/shorts/NY5fw4Zaofg?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Leg press')
+UNION ALL
+SELECT 'Cadeira extensora', 'https://www.youtube.com/shorts/PzIfB9MiiX8?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Cadeira extensora')
+UNION ALL
+SELECT 'Mesa flexora', 'https://www.youtube.com/shorts/IXg1PQ_5gmw?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Mesa flexora')
+UNION ALL
+SELECT 'Desenvolvimento com halteres', 'https://www.youtube.com/shorts/5I7ogOjvdnc?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Desenvolvimento com halteres')
+UNION ALL
+SELECT 'Elevacao lateral', 'https://www.youtube.com/shorts/ot9nwSC1JnA?feature=share'
+WHERE NOT EXISTS (SELECT 1 FROM exercicio WHERE nome = 'Elevacao lateral');
 
-INSERT IGNORE INTO plano (valor_mensal, nome, efetivo)
-VALUES
-(89.90, 'Gold', TRUE),
-(129.90, 'Pro', TRUE),
-(149.90, 'Black', TRUE);
+INSERT INTO plano (valor_mensal, nome, efetivo)
+SELECT 89.90, 'Gold', TRUE
+WHERE NOT EXISTS (SELECT 1 FROM plano WHERE nome = 'Gold')
+UNION ALL
+SELECT 129.90, 'Pro', TRUE
+WHERE NOT EXISTS (SELECT 1 FROM plano WHERE nome = 'Pro')
+UNION ALL
+SELECT 149.90, 'Black', TRUE
+WHERE NOT EXISTS (SELECT 1 FROM plano WHERE nome = 'Black');
 
 INSERT IGNORE INTO FichaDeTreino
 (id_ficha, CPF, letra, foco, tipo, validade)

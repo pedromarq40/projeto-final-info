@@ -17,11 +17,11 @@ class ExercicioModel extends BaseModel {
         if (nome) {
             filtroNome = ' WHERE nome LIKE ?'
             parametrosCount = [`%${nome}%`]
-            parametrosConsulta = [`%${nome}%`, limite, (pagina - 1) * limite]
+            parametrosConsulta = [`%${nome}%`]
         } else {
             filtroNome = ''
             parametrosCount = []
-            parametrosConsulta = [limite, (pagina - 1) * limite]
+            parametrosConsulta = []
         }
 
         const [totalResultado] = await this.db.execute(
@@ -29,22 +29,27 @@ class ExercicioModel extends BaseModel {
             parametrosCount
         )
 
+        const total = totalResultado[0].total
+        const totalPaginas = Math.ceil(total / limite)
+        const paginaAtual = totalPaginas === 0
+            ? 1
+            : Math.min(pagina, totalPaginas)
+        const offset = (paginaAtual - 1) * limite
+
         const [exercicios] = await this.db.execute(
             `SELECT id_exercicio, nome, video
             FROM exercicio${filtroNome}
             ORDER BY id_exercicio ASC
-            LIMIT ? OFFSET ?`,
+            LIMIT ${limite} OFFSET ${offset}`,
             parametrosConsulta
         )
 
-        const total = totalResultado[0].total
-
         return {
             dados: exercicios,
-            pagina,
+            pagina: paginaAtual,
             limite,
             total,
-            totalPaginas: Math.ceil(total / limite)
+            totalPaginas
             }
         }
 

@@ -16,11 +16,18 @@ export default function Planos({ user, setUser }) {
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState("")
   const [sucesso, setSucesso] = useState("")
+  const [pagina, setPagina] = useState(1)
+  const [totalPaginas, setTotalPaginas] = useState(1)
+  const limite = 10
 
-  async function carregarPlanos() {
+  async function carregarPlanos(paginaAtual = pagina) {
     try {
-        const { data } = await api.get("/planos")
-        setPlanos(data)
+        const { data } = await api.get("/planos", {
+          params: { pagina: paginaAtual, limite }
+        })
+        setPlanos(data.dados)
+        setPagina(data.pagina)
+        setTotalPaginas(data.totalPaginas)
         setErro("")
     }catch (error) {
         setErro(error.response?.data?.error || "Não foi possível carregar os planos.")
@@ -29,8 +36,31 @@ export default function Planos({ user, setUser }) {
         }
     }
   useEffect(() => {
-    carregarPlanos()
-  }, [])
+      let ativo = true
+
+      async function carregarPaginaAtual() {
+        try {
+          const { data } = await api.get("/planos", {
+            params: { pagina, limite }
+          })
+          if (!ativo) return
+          setPlanos(data.dados)
+          setPagina(data.pagina)
+          setTotalPaginas(data.totalPaginas)
+          setErro("")
+        } catch (error) {
+          if (!ativo) return
+          setErro(error.response?.data?.error || "Não foi possível carregar os planos.")
+        } finally {
+          if (ativo) setCarregando(false)
+        }
+      }
+
+      carregarPaginaAtual()
+      return () => {
+        ativo = false
+      }
+    }, [pagina])
 
   function atualizarCampo(event) {
     const { name, value } = event.target
@@ -192,13 +222,13 @@ export default function Planos({ user, setUser }) {
               <tbody>
                 {carregando ? (
                   <tr>
-                    <td colSpan="4" className="px-5 py-8 text-center text-[#111310]/50">
+                    <td colSpan="5" className="px-5 py-8 text-center text-[#111310]/50">
                       Carregando planos...
                     </td>
                   </tr>
                 ) : planos.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="px-5 py-8 text-center text-[#111310]/50">
+                    <td colSpan="5" className="px-5 py-8 text-center text-[#111310]/50">
                       Nenhum plano cadastrado.
                     </td>
                   </tr>
@@ -241,6 +271,30 @@ export default function Planos({ user, setUser }) {
               </tbody>
             </table>
           </div>
+
+          {!carregando && totalPaginas > 1 && (
+            <div className="mt-5 flex items-center justify-end gap-3">
+              <span className="text-sm text-[#111310]/60">
+                Página {pagina} de {Math.max(totalPaginas, 1)}
+              </span>
+              <button
+                type="button"
+                disabled={pagina <= 1}
+                onClick={() => setPagina((atual) => atual - 1)}
+                className="rounded-xl border border-[#111310]/10 px-4 py-2 text-sm font-semibold hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                disabled={pagina >= totalPaginas}
+                onClick={() => setPagina((atual) => atual + 1)}
+                className="rounded-xl border border-[#111310]/10 px-4 py-2 text-sm font-semibold hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Próximo
+              </button>
+            </div>
+          )}
         </div>
       </main>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import api from "../../api/api.js"
 import Aside from "../../components/Aside.jsx"
 
@@ -15,9 +15,11 @@ export default function Exercicios({ user, setUser }) {
   const [busca, setBusca] = useState("")
   const [pagina, setPagina] = useState(1)
   const [totalPaginas, setTotalPaginas] = useState(1)
+  const requisicaoAtual = useRef(0)
   const limite = 10
 
   async function carregarExercicios(paginaAtual = pagina, buscaAtual = busca) {
+    const requisicao = ++requisicaoAtual.current
     try {
       const { data } = await api.get("/exercicios", {
         params: {
@@ -26,23 +28,54 @@ export default function Exercicios({ user, setUser }) {
           nome: buscaAtual
         }
       })
+      if (requisicao !== requisicaoAtual.current) return
       setExercicios(data.dados)
       setPagina(data.pagina)
       setTotalPaginas(data.totalPaginas)
       setErro("")
     } catch (error) {
+      if (requisicao !== requisicaoAtual.current) return
       setErro(error.response?.data?.error || "Não foi possível carregar os exercícios.")
     } finally {
-      setCarregando(false)
+      if (requisicao === requisicaoAtual.current) {
+        setCarregando(false)
+      }
     }
   }
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      carregarExercicios(pagina, busca)
+    let ativo = true
+
+    const timeout = setTimeout(async () => {
+      const requisicao = ++requisicaoAtual.current
+
+      try {
+        const { data } = await api.get("/exercicios", {
+          params: {
+            pagina,
+            limite,
+            nome: busca
+          }
+        })
+        if (!ativo || requisicao !== requisicaoAtual.current) return
+        setExercicios(data.dados)
+        setPagina(data.pagina)
+        setTotalPaginas(data.totalPaginas)
+        setErro("")
+      } catch (error) {
+        if (!ativo || requisicao !== requisicaoAtual.current) return
+        setErro(error.response?.data?.error || "Não foi possível carregar os exercícios.")
+      } finally {
+        if (ativo && requisicao === requisicaoAtual.current) {
+          setCarregando(false)
+        }
+      }
     }, busca ? 300 : 0)
 
-    return () => clearTimeout(timeout)
+    return () => {
+      ativo = false
+      clearTimeout(timeout)
+    }
   }, [pagina, busca])
 
   function atualizarBusca(event) {
@@ -139,7 +172,7 @@ export default function Exercicios({ user, setUser }) {
               <input
                 type="text"
                 name="nome"
-                maxLength="20"
+                maxLength="50"
                 required
                 value={formulario.nome}
                 onChange={atualizarCampo}
@@ -273,7 +306,7 @@ export default function Exercicios({ user, setUser }) {
             </table>
           </div>
 
-          {!carregando && (
+          {!carregando && totalPaginas > 1 && (
             <div className="mt-5 flex items-center justify-end gap-3">
               <span className="text-sm text-[#111310]/60">
                 Página {pagina} de {Math.max(totalPaginas, 1)}
