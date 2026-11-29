@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useState } from "react"
 import api from '../api/api.js'
 
@@ -98,6 +98,13 @@ export default function Login({ setUser }) {
               className="w-full rounded-xl border border-transparent bg-white px-4 py-4 text-sm text-[#111310] shadow-sm outline-none placeholder:text-[#111310]/40 focus:border-[#a6ee1f] focus:shadow-[0_0_0_4px_rgba(166,238,31,0.25)]"
             />
           </div>
+
+          <Link
+            to="/esqueci-senha"
+            className="mt-3 block text-right text-sm font-semibold text-[#5a8a0f] hover:text-[#111310]"
+          >
+            Esqueci a senha
+          </Link>
 
           <button
             type="submit"

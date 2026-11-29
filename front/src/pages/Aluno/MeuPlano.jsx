@@ -119,10 +119,10 @@ export default function MeuPlano({ user, setUser }) {
               <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
                 <h2 className="text-xl font-bold">Minha assinatura atual</h2>
 
-              {assinaturaAtiva ? (
+                {assinaturaAtiva ? (
                   <div className="mt-5 space-y-3">
                     <p>
-                      <strong>Plano:</strong> Plano Essencial
+                      <strong>Plano:</strong> {assinatura.nome}
                     </p>
 
                     <p>
@@ -157,7 +157,7 @@ export default function MeuPlano({ user, setUser }) {
                   </div>
                 ) : (
                   <p className="mt-4 text-gray-500">
-                    Você ainda não possui uma assinatura.
+                    Você não possui uma assinatura ativa.
                   </p>
                 )}
               </div>
@@ -197,7 +197,7 @@ export default function MeuPlano({ user, setUser }) {
                             }
                             className="mr-2"
                           />
-                          <span className="font-bold">Plano Essencial</span>
+                          <span className="font-bold">Plano {plano.nome}</span>
 
                           <p className="mt-2 text-sm text-gray-500">
                             Acesso às funcionalidades essenciais para organizar
@@ -219,7 +219,7 @@ export default function MeuPlano({ user, setUser }) {
                         className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
                       >
                         {Array.from(
-                          { length: 24 },
+                          { length: 12 },
                           (_, index) => index + 1,
                         ).map((meses) => (
                           <option key={meses} value={meses}>

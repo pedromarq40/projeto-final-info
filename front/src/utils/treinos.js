@@ -13,7 +13,6 @@ export function agruparRegistrosDeTreino(linhas) {
       registro = {
         id_registro: linha.id_registro,
         data_registro: linha.data_registro,
-        hora: linha.hora,
         duracao: linha.duracao,
         exercicios: [],
       }
@@ -41,9 +40,7 @@ export function agruparRegistrosDeTreino(linhas) {
       ),
     }))
     .sort((a, b) => {
-      const primeiro = `${chaveData(a.data_registro)} ${a.hora}`
-      const segundo = `${chaveData(b.data_registro)} ${b.hora}`
-      return segundo.localeCompare(primeiro)
+      return b.data_registro.localeCompare(a.data_registro)
     })
 }
 
@@ -91,10 +88,8 @@ export function calcularEstatisticasTreino(registros) {
   const pontosPorExercicio = new Map()
   const nomesExercicios = new Map()
   const registrosCronologicos = [...registros].sort((a, b) => {
-    const primeiro = `${chaveData(a.data_registro)} ${a.hora}`
-    const segundo = `${chaveData(b.data_registro)} ${b.hora}`
-    return primeiro.localeCompare(segundo)
-  })
+  return a.data_registro.localeCompare(b.data_registro)
+})
 
   for (const registro of registrosCronologicos) {
     for (const exercicio of registro.exercicios) {

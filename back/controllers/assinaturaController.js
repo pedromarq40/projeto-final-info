@@ -57,7 +57,7 @@ class AssinaturaController extends BaseController {
         if (
             !Number.isInteger(duracao_meses) ||
             duracao_meses < 1 ||
-            duracao_meses > 24
+            duracao_meses > 12
         ) {
             return res.status(400).json({
                 error: 'Duração inválida'

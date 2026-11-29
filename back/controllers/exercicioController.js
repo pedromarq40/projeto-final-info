@@ -47,7 +47,7 @@ class ExercicioController extends BaseController {
         const nome = typeof req.body.nome === 'string' ? req.body.nome.trim() : ''
         const video = typeof req.body.video === 'string' ? req.body.video.trim() : ''
 
-        if (!nome || nome.length > 20 || video.length > 260) {
+        if (!nome || nome.length > 50 || video.length > 260) {
             return res.status(400).json({
                 error: 'Informe um nome com até 20 caracteres e um vídeo com até 260 caracteres'
             })

@@ -1,5 +1,6 @@
 import BaseController from './baseController.js'
 import RegistroDeTreinoModel from '../models/registroDeTreinoModel.js'
+import MensalidadeModel from '../models/mensalidadeModel.js'
 
 class RegistroDeTreinoController extends BaseController {
     static {
@@ -39,11 +40,20 @@ class RegistroDeTreinoController extends BaseController {
                 })
             }
 
-            const { data_registro, hora, duracao, exercicios } = req.body
+            const mensalidadeModel = new MensalidadeModel()
+
+            const possuiAtraso = await mensalidadeModel.possuiMensalidadeAtrasada(req.user.id)
+
+            if (possuiAtraso) {
+                return res.status(403).json({
+                    error: 'Você possui mensalidades atrasadas. Regularize seus pagamentos para registrar treinos.'
+                })
+            }
+
+            const { data_registro, duracao, exercicios } = req.body
 
             if (
                 !data_registro ||
-                !hora ||
                 !duracao ||
                 !Array.isArray(exercicios) ||
                 exercicios.length === 0
@@ -89,12 +99,10 @@ class RegistroDeTreinoController extends BaseController {
                 {
                     data_registro,
                     id_ficha: fichas[0].id_ficha,
-                    hora,
                     duracao
                 },
                 exercicios
             )
-
             res.status(201).json({
                 message: 'Treino registrado com sucesso'
             })

@@ -546,7 +546,9 @@ export default function Alunos({ user, setUser }) {
                     return (
                       <tr key={a.CPF}>
                         {colunasAtivas.map((campo) => (
-                          <td key={campo.chave}>{campo.valor(valoresAluno)}</td>
+                          <td key={campo.chave} className="px-5 py-4">
+                            {campo.valor(valoresAluno)}
+                          </td>
                         ))}
 
                         <td className="px-5 py-4">

@@ -6,12 +6,12 @@ export default function RegistrosDeTreino({ user, setUser }) {
   const [exerciciosFicha, setExerciciosFicha] = useState([])
   const [exerciciosRealizados, setExerciciosRealizados] = useState([])
   const [inicioTreino, setInicioTreino] = useState(null)
-  const [dataInicio, setDataInicio] = useState("")
-  const [horaInicio, setHoraInicio] = useState("")
+ const [dataInicio, setDataInicio] = useState("")
   const [tempoDecorrido, setTempoDecorrido] = useState(0)
-  const [salvando, setSalvando] = useState(false)
+   const [salvando, setSalvando] = useState(false)
   const [mensagem, setMensagem] = useState("")
-
+  const [carregandoFicha, setCarregandoFicha] = useState(true)
+  const [possuiAtraso, setPossuiAtraso] = useState(false)
   function atualizarExercicio(index, campo, valor) {
     const novosExercicios = [...exerciciosRealizados]
 
@@ -22,10 +22,16 @@ export default function RegistrosDeTreino({ user, setUser }) {
   useEffect(() => {
     let ativo = true
 
-    api
-      .get("/fichas-de-treino/minha-ficha")
-      .then(({ data }) => {
+        Promise.all([
+      api.get("/fichas-de-treino/minha-ficha"),
+      api.get("/mensalidades/atrasadas"),
+    ])
+      .then(([respostaFicha, respostaMensalidade]) => {
         if (!ativo) return
+
+        const data = respostaFicha.data
+
+        setPossuiAtraso(respostaMensalidade.data.possuiAtraso)
 
         const exercicios = data
           .filter((exercicio) => exercicio.id_exercicio)
@@ -48,8 +54,15 @@ export default function RegistrosDeTreino({ user, setUser }) {
       .catch((error) => {
         if (ativo) {
           setMensagem(
-            error.response?.data?.error || "Erro ao carregar exercícios",
+            error.response?.status === 404
+              ? "Você ainda não possui uma ficha de treino."
+              : error.response?.data?.error || "Erro ao carregar exercícios",
           )
+        }
+      })
+      .finally(() => {
+        if (ativo) {
+          setCarregandoFicha(false)
         }
       })
 
@@ -68,6 +81,8 @@ export default function RegistrosDeTreino({ user, setUser }) {
   }, [inicioTreino])
 
   function iniciarTreino() {
+    if (carregandoFicha || possuiAtraso || exerciciosFicha.length === 0) return
+
     const agora = new Date()
 
     const data = [
@@ -82,8 +97,7 @@ export default function RegistrosDeTreino({ user, setUser }) {
       String(agora.getSeconds()).padStart(2, "0"),
     ].join(":")
 
-    setDataInicio(data)
-    setHoraInicio(hora)
+    setDataInicio(`${data} ${hora}`)
     setTempoDecorrido(0)
     setInicioTreino(Date.now())
     setMensagem("")
@@ -126,9 +140,8 @@ export default function RegistrosDeTreino({ user, setUser }) {
 
     try {
       await api.post("/registros-de-treino/registrar", {
-        data_registro: dataInicio,
-        hora: horaInicio,
-        duracao,
+    data_registro: dataInicio,
+    duracao,
         exercicios: exerciciosRealizados.map((exercicio) => ({
           id_exercicio: exercicio.id_exercicio,
           carga_realizada: Number(exercicio.carga_realizada),
@@ -158,6 +171,26 @@ export default function RegistrosDeTreino({ user, setUser }) {
             Cronometre e registre os exercícios de cada sessão.
           </p>
 
+                   {carregandoFicha ? (
+            <p className="mt-8 text-gray-500">
+              Carregando ficha de treino...
+            </p>
+                   ) : possuiAtraso ? (
+            <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-bold text-red-600">
+                Registro de treino bloqueado
+              </h2>
+              <p className="mt-3 text-gray-600">
+                Você possui mensalidades atrasadas. Regularize seus
+                pagamentos para registrar treinos.
+              </p>
+            </div>
+          ) : exerciciosFicha.length === 0 ? (
+            <p className="mt-8 rounded-2xl bg-white p-6 text-gray-500 shadow-sm">
+              {mensagem || "Você não possui exercícios na sua ficha de treino."}
+            </p>
+          ) : (
+            <>
           <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm text-center">
             <h2 className="text-xl font-bold">Cronômetro do treino</h2>
 
@@ -273,8 +306,10 @@ export default function RegistrosDeTreino({ user, setUser }) {
                   Exercício concluído
                 </label>
               </div>
-            ))}
+                       ))}
           </div>
+            </>
+          )}
         </div>
       </main>
     </div>

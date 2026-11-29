@@ -23,6 +23,23 @@ class MensalidadeController extends BaseController {
         }
     }
 
+    static async verificarAtraso(req, res) {
+        try {
+            if (req.user.role !== 'aluno') {
+                return res.status(403).json({
+                    error: 'Acesso somente para alunos'
+                })
+            }
+
+            const possuiAtraso = await this.model.possuiMensalidadeAtrasada(req.user.id)
+
+            res.json({ possuiAtraso })
+
+        } catch (err) {
+            res.status(500).json({ error: err.message })
+        }
+    }
+
     static async mensalidadesDosAlunos(req, res) {
         try {
             if (!['professor', 'admin'].includes(req.user.role)) {

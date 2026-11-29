@@ -1,45 +1,42 @@
-import { useState } from "react"
-import Aside from "../../components/Aside.jsx"
-import useRegistrosDeTreino from "../../hooks/useRegistrosDeTreino.js"
+import { useState } from "react";
+import Aside from "../../components/Aside.jsx";
+import useRegistrosDeTreino from "../../hooks/useRegistrosDeTreino.js";
 import {
   formatarDataTreino,
   formatarDuracao,
   duracaoEmSegundos,
-} from "../../utils/treinos.js"
+} from "../../utils/treinos.js";
 
 export default function HistoricoDeTreino({ user, setUser }) {
-  const { registros, carregando, erro } = useRegistrosDeTreino()
-  const [paginaAtual, setPaginaAtual] = useState(1)
-  const itensPorPagina = 10
-  const [busca, setBusca] = useState("")
-  const [dataInicial, setDataInicial] = useState("")
-  const [dataFinal, setDataFinal] = useState("")
-  
+  const { registros, carregando, erro } = useRegistrosDeTreino();
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const itensPorPagina = 10;
+  const [busca, setBusca] = useState("");
+  const [dataInicial, setDataInicial] = useState("");
+  const [dataFinal, setDataFinal] = useState("");
 
-    const registrosFiltrados = registros.filter((registro) => {
-    const data = String(registro.data_registro).slice(0, 10)
+  const registrosFiltrados = registros.filter((registro) => {
+    const data = String(registro.data_registro).slice(0, 10);
 
     const correspondeBusca =
       busca.trim() === "" ||
       registro.exercicios.some((exercicio) =>
-        exercicio.exercicio.toLowerCase().includes(busca.toLowerCase().trim())
-      )
+        exercicio.exercicio.toLowerCase().includes(busca.toLowerCase().trim()),
+      );
 
-    const correspondeDataInicial =
-      dataInicial === "" || data >= dataInicial
+    const correspondeDataInicial = dataInicial === "" || data >= dataInicial;
 
-    const correspondeDataFinal =
-      dataFinal === "" || data <= dataFinal
+    const correspondeDataFinal = dataFinal === "" || data <= dataFinal;
 
-    return correspondeBusca && correspondeDataInicial && correspondeDataFinal
-  })
+    return correspondeBusca && correspondeDataInicial && correspondeDataFinal;
+  });
 
-  const totalPaginas = Math.ceil(registrosFiltrados.length / itensPorPagina)
+  const totalPaginas = Math.ceil(registrosFiltrados.length / itensPorPagina);
 
   const registrosPaginados = registrosFiltrados.slice(
     (paginaAtual - 1) * itensPorPagina,
-    paginaAtual * itensPorPagina
-  )
+    paginaAtual * itensPorPagina,
+  );
   return (
     <div className="flex min-h-screen bg-[#f3f5ef] pb-20 text-[#111310] md:pb-0">
       <Aside user={user} setUser={setUser} />
@@ -60,8 +57,8 @@ export default function HistoricoDeTreino({ user, setUser }) {
                 placeholder="Nome do exercício..."
                 value={busca}
                 onChange={(e) => {
-                  setBusca(e.target.value)
-                  setPaginaAtual(1)
+                  setBusca(e.target.value);
+                  setPaginaAtual(1);
                 }}
                 className="w-full rounded-lg border p-3"
               />
@@ -75,8 +72,8 @@ export default function HistoricoDeTreino({ user, setUser }) {
                 type="date"
                 value={dataInicial}
                 onChange={(e) => {
-                  setDataInicial(e.target.value)
-                  setPaginaAtual(1)
+                  setDataInicial(e.target.value);
+                  setPaginaAtual(1);
                 }}
                 className="w-full rounded-lg border p-3"
               />
@@ -90,28 +87,31 @@ export default function HistoricoDeTreino({ user, setUser }) {
                 type="date"
                 value={dataFinal}
                 onChange={(e) => {
-                  setDataFinal(e.target.value)
-                  setPaginaAtual(1)
+                  setDataFinal(e.target.value);
+                  setPaginaAtual(1);
                 }}
                 className="w-full rounded-lg border p-3"
               />
             </div>
           </div>
           {erro && (
-            <p role="alert" className="mt-8 rounded-xl bg-red-50 p-5 text-red-700">
+            <p
+              role="alert"
+              className="mt-8 rounded-xl bg-red-50 p-5 text-red-700"
+            >
               {erro}
             </p>
           )}
 
           {carregando ? (
             <p className="mt-8 text-gray-500">Carregando histórico...</p>
-         ) : erro ? null : registrosFiltrados.length === 0 ? (
+          ) : erro ? null : registrosFiltrados.length === 0 ? (
             <p className="mt-8 rounded-2xl bg-white p-6 text-gray-500 shadow-sm">
-             Nenhum treino encontrado.
+              Nenhum treino encontrado.
             </p>
           ) : (
             <div className="mt-8 space-y-5">
-             {registrosPaginados.map((registro) => (
+              {registrosPaginados.map((registro) => (
                 <article
                   key={registro.id_registro}
                   className="rounded-2xl bg-white p-6 shadow-sm"
@@ -122,7 +122,7 @@ export default function HistoricoDeTreino({ user, setUser }) {
                         Treino de {formatarDataTreino(registro.data_registro)}
                       </h2>
                       <p className="mt-1 text-sm text-gray-500">
-                        {registro.hora}
+                        {String(registro.data_registro).slice(11, 19)}
                       </p>
                     </div>
                     <p className="rounded-full bg-[#f3f5ef] px-3 py-1 text-sm font-semibold text-[#5a8a0f]">
@@ -160,13 +160,15 @@ export default function HistoricoDeTreino({ user, setUser }) {
                                 : "text-gray-500"
                             }`}
                           >
-                            {exercicio.concluido ? "Concluído" : "Não concluído"}
+                            {exercicio.concluido
+                              ? "Concluído"
+                              : "Não concluído"}
                           </span>
                         </li>
                       ))}
                     </ol>
                   )}
-                              </article>
+                </article>
               ))}
 
               <div className="mt-6 flex items-center justify-between">
@@ -195,5 +197,5 @@ export default function HistoricoDeTreino({ user, setUser }) {
         </div>
       </main>
     </div>
-  )
+  );
 }

@@ -3,11 +3,10 @@ import FichaDeTreinoModel from './fichaDeTreinoModel.js'
 import ExercicioFichaModel from './exercicioFichaModel.js'
 
 class RegistroDeTreinoModel extends BaseModel {
-    constructor() {
+       constructor() {
         super('RegistroDeTreino', [
             'data_registro',
             'id_ficha',
-            'hora',
             'duracao'
         ])
     }
@@ -17,14 +16,13 @@ class RegistroDeTreinoModel extends BaseModel {
         return await fichaModel.listarPorCampo({ CPF })
     }
 
-   async buscarPorFicha(id_ficha) {
-    const [resultado] = await this.db.execute(
-        `SELECT
+    async buscarPorFicha(id_ficha) {
+        const [resultado] = await this.db.execute(
+            `SELECT
             rt.id_registro,
             rt.id_ficha,
-            rt.data_registro,
-            rt.hora,
-            rt.duracao,
+           DATE_FORMAT(rt.data_registro, '%Y-%m-%dT%H:%i:%s') AS data_registro,
+        rt.duracao,
             er.id_exercicio,
             e.nome AS exercicio,
             er.carga_realizada,
@@ -33,20 +31,20 @@ class RegistroDeTreinoModel extends BaseModel {
             er.concluido,
             ef.ordem
          FROM RegistroDeTreino rt
-         LEFT JOIN ExercicioRealizado er
+         INNER JOIN ExercicioRealizado er
             ON rt.id_registro = er.id_registro
-         LEFT JOIN exercicio e
+         INNER JOIN exercicio e
             ON er.id_exercicio = e.id_exercicio
-         LEFT JOIN ExercicioFicha ef
+         INNER JOIN ExercicioFicha ef
             ON ef.id_ficha = rt.id_ficha
             AND ef.id_exercicio = er.id_exercicio
          WHERE rt.id_ficha = ?
-         ORDER BY rt.data_registro DESC, rt.hora DESC, ef.ordem ASC`,
-        [id_ficha]
-    )
+         ORDER BY rt.data_registro DESC, ef.ordem ASC`,
+            [id_ficha]
+        )
 
-    return resultado
-}
+        return resultado
+    }
     async inserirComExercicios(dados, exercicios) {
         const conexao = await this.db.getConnection()
 
@@ -54,15 +52,14 @@ class RegistroDeTreinoModel extends BaseModel {
             await conexao.beginTransaction()
 
             const [resultado] = await conexao.execute(
-                `INSERT INTO RegistroDeTreino
-             (data_registro, id_ficha, hora, duracao)
-             VALUES (?, ?, ?, ?)`,
-                [
-                    dados.data_registro,
-                    dados.id_ficha,
-                    dados.hora,
-                    dados.duracao
-                ]
+              `INSERT INTO RegistroDeTreino
+ (data_registro, id_ficha, duracao)
+ VALUES (?, ?, ?)`,
+[
+    dados.data_registro,
+    dados.id_ficha,
+    dados.duracao
+]
             )
 
             const id_registro = resultado.insertId

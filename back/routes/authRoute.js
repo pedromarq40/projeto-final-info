@@ -2,9 +2,12 @@ import express from 'express'
 import AlunoModel from '../models/alunoModel.js'
 import AdminModel from '../models/adminModel.js'
 import ProfessorModel from '../models/professorModel.js'
-import { auth } from '../auth/auth.js'
+import forgotPassword, { auth } from '../auth/auth.js'
+import forgotPasswordLimit from '../middlewares/forgotPasswordLimit.js'
 
 const router = express.Router()
+
+router.post('/forgot-password', forgotPasswordLimit, forgotPassword)
 
 router.get('/me', auth, async (req, res) => {
     try {
