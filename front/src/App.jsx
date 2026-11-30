@@ -8,6 +8,7 @@ import EsqueceuSenha from './pages/EsqueceuSenha.jsx'
 import Cadastro from './pages/Cadastro.jsx'
 import Home from './pages/Home.jsx'
 import Alunos from './pages/Professor/Alunos.jsx'
+import AlunosAdmin from './pages/Admin/Alunos.jsx'
 import Planos from './pages/Professor/Planos.jsx'
 import Exercicios from './pages/Professor/Exercicios.jsx'
 import MeusDados from './pages/Aluno/MeusDados.jsx'
@@ -99,6 +100,16 @@ export default function App() {
                         <Protected
                             children={<Exercicios user={user} setUser={setUser} />}
                             condition={isAuth && ["professor", "admin"].includes(user.role)}
+                        />
+                    }
+                />
+
+                <Route
+                    path="/admin/alunos"
+                    element={
+                        <Protected
+                            children={<AlunosAdmin user={user} setUser={setUser} />}
+                            condition={isAuth && user.role === "admin"}
                         />
                     }
                 />

@@ -4,7 +4,7 @@ import { auth, adminAuth, inverseAuth } from '../auth/auth.js'
 
 const router = express.Router()
 
-router.get('/', auth, (req, res) => ProfessorController.listarTodos(req, res))
+router.get('/', auth, adminAuth, (req, res) => ProfessorController.listarTodos(req, res))
 router.get('/campo', auth, (req, res) => ProfessorController.listarPorCampo(req, res))
 router.put('/', auth, (req, res) => ProfessorController.atualizar(req, res))
 router.delete('/', auth, (req, res) => ProfessorController.deletar(req, res))

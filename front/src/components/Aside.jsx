@@ -22,7 +22,7 @@ export default function Aside({ user, setUser }) {
         "Meu plano": "/aluno/plano",
         "Exercícios": "/professor/exercicios",
         "Planos": "/professor/planos",
-        "Alunos": "/professor/alunos",
+        "Alunos": user.role === "admin" ? "/admin/alunos" : "/professor/alunos",
         "Professores": "/admin/professores",
         "Relatórios": "/admin/relatorios"
     }

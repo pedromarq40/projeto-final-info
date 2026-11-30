@@ -7,6 +7,15 @@ class ProfessorController extends BaseController {
         this.definirModel(new ProfessorModel())
     }
 
+    static async listarTodos(req, res) {
+        try {
+            const professores = await this.model.listarTodos()
+            res.json(professores.map(({ senha, ...professor }) => professor))
+        } catch (err) {
+            res.status(500).json({ error: err.message })
+        }
+    }
+
     static async loginProfessor(req, res) {
         const { email, senha } = req.body
 

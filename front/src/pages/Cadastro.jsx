@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import api from '../api/api.js'
 import { useNavigate } from 'react-router-dom';
@@ -16,9 +15,8 @@ export default function Cadastro() {
     email: "",
     telefone: "",
     senha: "",
-    // aluno
-   altura: "",
-   peso: "",
+    altura: "",
+    peso: "",
     problemas_saude: "",
   });
 
@@ -55,7 +53,6 @@ export default function Cadastro() {
 
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_3fr]">
-    {/* Lado esquerdo */}
       <aside className="relative hidden items-center overflow-hidden bg-[#111310] p-8 lg:flex">
         <div className="relative">
           <div className="mb-8 text-6xl font-extrabold tracking-tight">
@@ -73,7 +70,6 @@ export default function Cadastro() {
         </div>
       </aside>
 
-      {/* Lado direito */}
       <main className="flex items-center justify-center bg-[#f3f5ef] px-6 py-12">
         <form onSubmit={handleSubmit} className="w-full max-w-sm">
           <h2 className="text-4xl font-bold tracking-tight text-[#111310]">
@@ -147,6 +143,7 @@ export default function Cadastro() {
                 step="0.01"
                 min="0"
                 max="999.99"
+                required
                 value={form.altura}
                 onChange={handleChange}
                 placeholder="Altura (m)"
@@ -158,6 +155,7 @@ export default function Cadastro() {
                 step="0.01"
                 min="0"
                 max="999.99"
+                required
                 value={form.peso}
                 onChange={handleChange}
                 placeholder="Peso (kg)"

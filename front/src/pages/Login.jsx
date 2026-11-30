@@ -116,12 +116,12 @@ export default function Login({ setUser }) {
           {role === "aluno" && (
             <p className="mt-6 text-center text-sm text-[#111310]/50">
               Não tem conta?{" "}
-              <a
-                href="/cadastro"
+              <Link
+                to="/cadastro"
                 className="font-semibold text-[#5a8a0f] hover:text-[#111310]"
               >
                 Criar conta
-              </a>
+              </Link>
             </p>
           )}
         </form>

@@ -67,6 +67,7 @@ export default function Alunos({ user, setUser }) {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
+  const [pagina, setPagina] = useState(1);
   const [colunasVisiveis, setColunasVisiveis] = useState([
     "nome",
     "cpf",
@@ -441,7 +442,15 @@ export default function Alunos({ user, setUser }) {
   const filtrados = alunos.filter(
     (a) =>
       a.nome_completo?.toLowerCase().includes(termo) ||
-      a.email?.toLowerCase().includes(termo),
+      a.email?.toLowerCase().includes(termo) ||
+      a.CPF?.toLowerCase().includes(termo),
+  );
+  const limite = 10;
+  const totalPaginas = Math.ceil(filtrados.length / limite);
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas, 1));
+  const alunosPaginados = filtrados.slice(
+    (paginaAtual - 1) * limite,
+    paginaAtual * limite,
   );
 
   const colunasAtivas = CAMPOS_ALUNO.filter((campo) =>
@@ -495,8 +504,11 @@ export default function Alunos({ user, setUser }) {
               <input
                 type="search"
                 value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por nome ou e-mail"
+                onChange={(e) => {
+                  setBusca(e.target.value);
+                  setPagina(1);
+                }}
+                placeholder="Buscar por nome, CPF ou e-mail"
                 className="w-full max-w-xs rounded-xl border border-transparent bg-white px-4 py-3 text-sm shadow-sm outline-none transition-all duration-300 placeholder:text-[#111310]/40 focus:border-[#a6ee1f] focus:shadow-[0_0_0_4px_rgba(166,238,31,0.25)]"
               />
             </div>
@@ -514,7 +526,7 @@ export default function Alunos({ user, setUser }) {
             </p>
           )}
 
-          {filtrados.length > 0 && (
+          {alunosPaginados.length > 0 && (
             <div className="mt-8 overflow-x-auto rounded-2xl bg-white shadow-sm">
               <table className="w-full min-w-[850px] text-left text-sm">
                 <thead>
@@ -529,7 +541,7 @@ export default function Alunos({ user, setUser }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtrados.map((a) => {
+                  {alunosPaginados.map((a) => {
                     const mensalidades = mensalidadesPorAluno[a.CPF] || [];
                     const atrasadas = mensalidades.filter(
                       (m) => m.status === "atrasada",
@@ -598,6 +610,30 @@ export default function Alunos({ user, setUser }) {
                   })}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {!carregando && !erro && totalPaginas > 1 && (
+            <div className="mt-5 flex items-center justify-end gap-3">
+              <span className="text-sm text-[#111310]/60">
+                Página {paginaAtual} de {totalPaginas}
+              </span>
+              <button
+                type="button"
+                disabled={paginaAtual <= 1}
+                onClick={() => setPagina((atual) => atual - 1)}
+                className="rounded-xl border border-[#111310]/10 px-4 py-2 text-sm font-semibold hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                disabled={paginaAtual >= totalPaginas}
+                onClick={() => setPagina((atual) => atual + 1)}
+                className="rounded-xl border border-[#111310]/10 px-4 py-2 text-sm font-semibold hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Próxima
+              </button>
             </div>
           )}
         </div>
@@ -1044,9 +1080,9 @@ export default function Alunos({ user, setUser }) {
                 </table>
               </div>
             )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </div>
   );
 }

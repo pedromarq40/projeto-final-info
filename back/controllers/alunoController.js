@@ -7,6 +7,21 @@ class AlunoController extends BaseController {
         this.definirModel(new AlunoModel())
     }
 
+    static async listarTodos(req, res) {
+        if (!['professor', 'admin'].includes(req.user?.role)) {
+            return res.status(403).json({
+                error: 'Acesso permitido somente para professores e administradores'
+            })
+        }
+
+        try {
+            const alunos = await this.model.listarTodos()
+            res.json(alunos.map(({ senha, ...aluno }) => aluno))
+        } catch (err) {
+            res.status(500).json({ error: err.message })
+        }
+    }
+
     static async loginAluno(req, res) {
         const { email, senha } = req.body
 
