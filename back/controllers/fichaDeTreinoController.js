@@ -8,9 +8,9 @@ class FichaDeTreinoController extends BaseController {
 
     static async buscarParaEdicao(req, res) {
         try {
-            if (req.user.role !== 'professor') {
+            if (!['professor', 'admin'].includes(req.user.role)) {
                 return res.status(403).json({
-                    error: 'Acesso permitido somente para professores'
+                    error: 'Acesso permitido somente para professores e administradores'
                 })
             }
 
@@ -56,9 +56,9 @@ class FichaDeTreinoController extends BaseController {
 
     static async criarFicha(req, res) {
         try {
-            if (req.user.role !== 'professor') {
+            if (!['professor', 'admin'].includes(req.user.role)) {
                 return res.status(403).json({
-                    error: 'Acesso permitido somente para professores'
+                    error: 'Acesso permitido somente para professores e administradores'
                 })
             }
 
@@ -154,9 +154,9 @@ class FichaDeTreinoController extends BaseController {
 
     static async atualizarFicha(req, res) {
         try {
-            if (req.user.role !== 'professor') {
+            if (!['professor', 'admin'].includes(req.user.role)) {
                 return res.status(403).json({
-                    error: 'Acesso permitido somente para professores'
+                    error: 'Acesso permitido somente para professores e administradores'
                 })
             }
 

@@ -10,7 +10,6 @@ const onlyDigits = (value) => value.replace(/\D/g, "");
 export default function Cadastro() {
   const navigate = useNavigate()
 
-  const [role, setRole] = useState("aluno");
   const [form, setForm] = useState({
     nome_completo: "",
     CPF: "",
@@ -21,8 +20,6 @@ export default function Cadastro() {
    altura: "",
    peso: "",
     problemas_saude: "",
-    // professor
-    especializacao: "",
   });
 
   function handleChange(e) {
@@ -34,21 +31,19 @@ export default function Cadastro() {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    const base = {
+    const dados = {
       nome_completo: form.nome_completo,
       CPF: form.CPF,
       email: form.email,
       telefone: form.telefone,
       senha: form.senha,
+      altura: form.altura,
+      peso: form.peso,
+      problemas_saude: form.problemas_saude,
     };
 
-    const dados =
-      role === "aluno"
-        ? { ...base, altura: form.altura, peso: form.peso, problemas_saude: form.problemas_saude }
-        : { ...base, especializacao: form.especializacao };
-
     try {
-      await api.post(`/${role === "aluno" ? "alunos" : "professores"}/cadastro`, dados)
+      await api.post("/alunos/cadastro", dados)
       alert("Cadastro concluído com sucesso!")
       navigate("/login")
     } catch (error) {
@@ -88,28 +83,7 @@ export default function Cadastro() {
             Preencha seus dados para começar.
           </p>
 
-          {/* Perfil */}
-          <div className="mt-8 grid grid-cols-2 gap-1 rounded-xl bg-[#e6eae0] p-1">
-            {[
-              ["aluno", "Aluno"],
-              ["professor", "Professor"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setRole(value)}
-                className={`rounded-lg py-3 text-sm font-semibold ${
-                  role === value
-                    ? "bg-white text-[#111310] shadow-md"
-                    : "text-[#111310]/50 hover:text-[#111310]"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 space-y-4">
+          <div className="mt-8 space-y-4">
             <input
               name="nome_completo"
               required
@@ -166,56 +140,38 @@ export default function Cadastro() {
               className={inputClass}
             />
 
-            {/* Campos do aluno */}
-            {role === "aluno" && (
-              <>
-                <div className="grid grid-cols-2 gap-4">
-                  <input
-                    name="altura"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="999.99"
-                    value={form.altura}
-                    onChange={handleChange}
-                    placeholder="Altura (m)"
-                    className={inputClass}
-                  />
-                  <input
-                    name="peso"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="999.99"
-                    value={form.peso}
-                    onChange={handleChange}
-                    placeholder="Peso (kg)"
-                    className={inputClass}
-                  />
-                </div>
-                <input
-                  name="problemas_saude"
-                  maxLength={50}
-                  value={form.problemas_saude}
-                  onChange={handleChange}
-                  placeholder="Problemas de saúde (opcional)"
-                  className={inputClass}
-                />
-              </>
-            )}
-
-            {/* Campo do professor */}
-            {role === "professor" && (
+            <div className="grid grid-cols-2 gap-4">
               <input
-                name="especializacao"
-                required
-                maxLength={20}
-                value={form.especializacao}
+                name="altura"
+                type="number"
+                step="0.01"
+                min="0"
+                max="999.99"
+                value={form.altura}
                 onChange={handleChange}
-                placeholder="Especialização"
+                placeholder="Altura (m)"
                 className={inputClass}
               />
-            )}
+              <input
+                name="peso"
+                type="number"
+                step="0.01"
+                min="0"
+                max="999.99"
+                value={form.peso}
+                onChange={handleChange}
+                placeholder="Peso (kg)"
+                className={inputClass}
+              />
+            </div>
+            <input
+              name="problemas_saude"
+              maxLength={50}
+              value={form.problemas_saude}
+              onChange={handleChange}
+              placeholder="Problemas de saúde (opcional)"
+              className={inputClass}
+            />
           </div>
 
           <button

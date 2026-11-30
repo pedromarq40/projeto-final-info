@@ -18,6 +18,7 @@ import Progresso from './pages/Aluno/Progresso.jsx'
 import Mensalidade from './pages/Aluno/Mensalidade.jsx'
 import MeuPlano from './pages/Aluno/MeuPlano.jsx'
 import Relatorios from './pages/Admin/Relatorios.jsx'
+import CadastroProfessores from './pages/Admin/CadastroProfessores.jsx'
 
 export default function App() {
     const [user, setUser] = useState(undefined)
@@ -107,6 +108,16 @@ export default function App() {
                     element={
                         <Protected
                             children={<Relatorios user={user} setUser={setUser} />}
+                            condition={isAuth && user.role === "admin"}
+                        />
+                    }
+                />
+
+                <Route
+                    path="/admin/professores"
+                    element={
+                        <Protected
+                            children={<CadastroProfessores user={user} setUser={setUser} />}
                             condition={isAuth && user.role === "admin"}
                         />
                     }

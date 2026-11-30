@@ -113,7 +113,7 @@ export default function Login({ setUser }) {
             Entrar
           </button>
 
-          {role !== "admin" && (
+          {role === "aluno" && (
             <p className="mt-6 text-center text-sm text-[#111310]/50">
               Não tem conta?{" "}
               <a

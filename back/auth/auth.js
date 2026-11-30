@@ -101,6 +101,16 @@ export function auth(req, res, next) {
   next()
 }
 
+export function adminAuth(req, res, next) {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({
+      message: 'Acesso permitido somente para administradores.'
+    })
+  }
+
+  next()
+}
+
 export function inverseAuth(req, res, next) {
   const user = getUserFromCookie(req)
 
