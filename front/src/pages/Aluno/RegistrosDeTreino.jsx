@@ -11,7 +11,7 @@ export default function RegistrosDeTreino({ user, setUser }) {
    const [salvando, setSalvando] = useState(false)
   const [mensagem, setMensagem] = useState("")
   const [carregandoFicha, setCarregandoFicha] = useState(true)
-  const [possuiAtraso, setPossuiAtraso] = useState(false)
+  const [treinoBloqueado, setTreinoBloqueado] = useState(false)
   function atualizarExercicio(index, campo, valor) {
     const novosExercicios = [...exerciciosRealizados]
 
@@ -24,14 +24,14 @@ export default function RegistrosDeTreino({ user, setUser }) {
 
         Promise.all([
       api.get("/fichas-de-treino/minha-ficha"),
-      api.get("/mensalidades/atrasadas"),
+      api.get("/mensalidades/bloqueio-treino"),
     ])
       .then(([respostaFicha, respostaMensalidade]) => {
         if (!ativo) return
 
         const data = respostaFicha.data
 
-        setPossuiAtraso(respostaMensalidade.data.possuiAtraso)
+        setTreinoBloqueado(respostaMensalidade.data.bloqueado)
 
         const exercicios = data
           .filter((exercicio) => exercicio.id_exercicio)
@@ -81,7 +81,7 @@ export default function RegistrosDeTreino({ user, setUser }) {
   }, [inicioTreino])
 
   function iniciarTreino() {
-    if (carregandoFicha || possuiAtraso || exerciciosFicha.length === 0) return
+    if (carregandoFicha || treinoBloqueado || exerciciosFicha.length === 0) return
 
     const agora = new Date()
 
@@ -175,14 +175,14 @@ export default function RegistrosDeTreino({ user, setUser }) {
             <p className="mt-8 text-gray-500">
               Carregando ficha de treino...
             </p>
-                   ) : possuiAtraso ? (
+                   ) : treinoBloqueado ? (
             <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
               <h2 className="text-xl font-bold text-red-600">
                 Registro de treino bloqueado
               </h2>
               <p className="mt-3 text-gray-600">
-                Você possui mensalidades atrasadas. Regularize seus
-                pagamentos para registrar treinos.
+                Você possui mensalidade vencida além do prazo permitido.
+                Regularize seu pagamento para registrar treinos.
               </p>
             </div>
           ) : exerciciosFicha.length === 0 ? (

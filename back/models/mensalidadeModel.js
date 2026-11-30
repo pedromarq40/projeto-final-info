@@ -69,6 +69,21 @@ class MensalidadeModel extends BaseModel {
 
         return resultado.length > 0
     }
+
+    async possuiMensalidadeVencidaAcimaDe(CPF, diasAtraso) {
+        const [resultado] = await this.db.execute(
+            `SELECT 1
+             FROM mensalidade
+             WHERE CPF = ?
+               AND status = 'pendente'
+               AND DATEDIFF(CURDATE(), vencimento) > ?
+             LIMIT 1`,
+            [CPF, diasAtraso]
+        )
+
+        return resultado.length > 0
+    }
+
    async pagar(CPF, data_geracao, id_plano) {
     const [resultado] = await this.db.execute(
         `UPDATE mensalidade

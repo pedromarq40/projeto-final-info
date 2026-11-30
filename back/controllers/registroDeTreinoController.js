@@ -1,6 +1,5 @@
 import BaseController from './baseController.js'
 import RegistroDeTreinoModel from '../models/registroDeTreinoModel.js'
-import MensalidadeModel from '../models/mensalidadeModel.js'
 
 class RegistroDeTreinoController extends BaseController {
     static {
@@ -37,16 +36,6 @@ class RegistroDeTreinoController extends BaseController {
             if (req.user.role !== 'aluno') {
                 return res.status(403).json({
                     error: 'Acesso permitido somente para alunos'
-                })
-            }
-
-            const mensalidadeModel = new MensalidadeModel()
-
-            const possuiAtraso = await mensalidadeModel.possuiMensalidadeAtrasada(req.user.id)
-
-            if (possuiAtraso) {
-                return res.status(403).json({
-                    error: 'Você possui mensalidades atrasadas. Regularize seus pagamentos para registrar treinos.'
                 })
             }
 

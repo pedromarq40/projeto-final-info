@@ -1,8 +1,11 @@
 import BaseController from './baseController.js'
 import AdminModel from '../models/adminModel.js'
+import ConfiguracaoModel from '../models/configuracaoModel.js'
 import jwt from 'jsonwebtoken'
 
 class AdminController extends BaseController {
+    static configuracaoModel = new ConfiguracaoModel()
+
     static {
         this.definirModel(new AdminModel())
     }
@@ -72,6 +75,49 @@ class AdminController extends BaseController {
             res.json(relatorios)
         } catch (err) {
             res.status(500).json({ error: err.message })
+        }
+    }
+
+    static async obterConfiguracoes(req, res) {
+        if (req.user?.role !== 'admin') {
+            return res.status(403).json({
+                error: 'Acesso permitido somente para administradores'
+            })
+        }
+
+        try {
+            const configuracoes =
+                await this.configuracaoModel.obterConfiguracoes()
+            return res.json({ configuracoes })
+        } catch (err) {
+            return res.status(500).json({ error: err.message })
+        }
+    }
+
+    static async atualizarConfiguracoes(req, res) {
+        if (req.user?.role !== 'admin') {
+            return res.status(403).json({
+                error: 'Acesso permitido somente para administradores'
+            })
+        }
+
+        const configuracoes = req.body.configuracoes
+        const diasAtrasoBloqueio = configuracoes.diasAtrasoBloqueio
+        
+        if ( diasAtrasoBloqueio < 0) {
+            return res.status(400).json({
+                error: 'Informe um número inteiro de dias igual ou maior que zero'
+            })
+        }
+
+        try {
+            await this.configuracaoModel.atualizarConfiguracoes(configuracoes)
+            return res.json({
+                configuracoes,
+                message: 'Configuração atualizada com sucesso'
+            })
+        } catch (err) {
+            return res.status(500).json({ error: err.message })
         }
     }
 

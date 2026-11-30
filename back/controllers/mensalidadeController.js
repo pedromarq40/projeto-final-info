@@ -1,5 +1,6 @@
 import BaseController from './baseController.js'
 import MensalidadeModel from '../models/mensalidadeModel.js'
+import { possuiMensalidadeVencidaAcimaDaTolerancia } from '../services/regraRegistroTreino.js'
 
 class MensalidadeController extends BaseController {
     static {
@@ -37,6 +38,22 @@ class MensalidadeController extends BaseController {
 
         } catch (err) {
             res.status(500).json({ error: err.message })
+        }
+    }
+
+    static async verificarBloqueioTreino(req, res) {
+        if (req.user?.role !== 'aluno') {
+            return res.status(403).json({
+                error: 'Acesso somente para alunos'
+            })
+        }
+
+        try {
+            const bloqueado =
+                await possuiMensalidadeVencidaAcimaDaTolerancia(req.user.id)
+            return res.json({ bloqueado })
+        } catch (err) {
+            return res.status(500).json({ error: err.message })
         }
     }
 

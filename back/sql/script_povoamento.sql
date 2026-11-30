@@ -1,4 +1,6 @@
 /* INSERTS */
+INSERT IGNORE INTO configuracao (id, dias_atraso_bloqueio)
+VALUES (1, 0);
 INSERT IGNORE INTO admin
 VALUES (
         '00000000000',

@@ -92,6 +92,11 @@ CREATE TABLE IF NOT EXISTS mensalidade(
     FOREIGN KEY (CPF) REFERENCES aluno(CPF) ON DELETE CASCADE,
     FOREIGN KEY (id_plano) REFERENCES plano(id_plano)
 );
+CREATE TABLE IF NOT EXISTS configuracao(
+    id TINYINT PRIMARY KEY,
+    dias_atraso_bloqueio INT NOT NULL DEFAULT 0 CHECK (dias_atraso_bloqueio >= 0),
+    CHECK (id = 1)
+);
 CREATE TABLE IF NOT EXISTS assinatura(
     id_assinatura INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_plano INT NOT NULL,

@@ -8,7 +8,7 @@ export default function Aside({ user, setUser }) {
     const menu = user.role === "aluno" ?
         ["Início", "Meus dados", "Ficha de treino", "Registros de treino", "Histórico de treino", "Progresso", "Mensalidade", "Meu plano"] :
         user.role === "admin" ?
-            ["Início", "Exercícios", "Planos", "Alunos", "Professores", "Relatórios"] :
+            ["Início", "Exercícios", "Planos", "Alunos", "Professores", "Relatórios", "Configurações"] :
             ["Início", "Exercícios", "Planos", "Alunos"]
 
     const rotas = {
@@ -24,7 +24,8 @@ export default function Aside({ user, setUser }) {
         "Planos": "/professor/planos",
         "Alunos": user.role === "admin" ? "/admin/alunos" : "/professor/alunos",
         "Professores": "/admin/professores",
-        "Relatórios": "/admin/relatorios"
+        "Relatórios": "/admin/relatorios",
+        "Configurações": "/admin/configuracoes"
     }
 
     return (
