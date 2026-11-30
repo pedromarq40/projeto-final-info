@@ -25,6 +25,7 @@ export default function CadastroProfessores({ user, setUser }) {
   const [versaoLista, setVersaoLista] = useState(0)
   const [salvando, setSalvando] = useState(false)
   const [mensagem, setMensagem] = useState(null)
+  const [excluindoCPF, setExcluindoCPF] = useState(null)
   const limite = 10
 
   useEffect(() => {
@@ -93,6 +94,36 @@ export default function CadastroProfessores({ user, setUser }) {
     }
   }
 
+  async function excluirProfessor(professor) {
+    const confirmado = window.confirm(
+      `Deseja excluir permanentemente o professor ${professor.nome_completo}?`,
+    )
+    if (!confirmado) return
+
+    setExcluindoCPF(professor.CPF)
+    setMensagem(null)
+    try {
+      await api.delete("/professores", {
+        params: { CPF: professor.CPF },
+      })
+      setProfessores((atuais) =>
+        atuais.filter((item) => item.CPF !== professor.CPF),
+      )
+      setMensagem({
+        tipo: "sucesso",
+        texto: "Professor excluído com sucesso.",
+      })
+    } catch (error) {
+      setMensagem({
+        tipo: "erro",
+        texto:
+          error.response?.data?.error || "Não foi possível excluir o professor.",
+      })
+    } finally {
+      setExcluindoCPF(null)
+    }
+  }
+
   const termo = busca.trim().toLocaleLowerCase("pt-BR")
   const filtrados = professores.filter((professor) =>
     [
@@ -150,8 +181,12 @@ export default function CadastroProfessores({ user, setUser }) {
 
             {mensagem && (
               <p
-                role="status"
-                className="mt-6 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700"
+                role={mensagem.tipo === "erro" ? "alert" : "status"}
+                className={`mt-6 rounded-xl px-4 py-3 text-sm ${
+                  mensagem.tipo === "erro"
+                    ? "bg-red-50 text-red-700"
+                    : "bg-green-50 text-green-700"
+                }`}
               >
                 {mensagem.texto}
               </p>
@@ -178,6 +213,7 @@ export default function CadastroProfessores({ user, setUser }) {
                       <th className="px-5 py-4">E-mail</th>
                       <th className="px-5 py-4">Telefone</th>
                       <th className="px-5 py-4">Especialização</th>
+                      <th className="px-5 py-4">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -188,6 +224,18 @@ export default function CadastroProfessores({ user, setUser }) {
                         <td className="px-5 py-4">{professor.email}</td>
                         <td className="px-5 py-4">{professor.telefone}</td>
                         <td className="px-5 py-4">{professor.especializacao}</td>
+                        <td className="px-5 py-4">
+                          <button
+                            type="button"
+                            onClick={() => excluirProfessor(professor)}
+                            disabled={excluindoCPF === professor.CPF}
+                            className="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {excluindoCPF === professor.CPF
+                              ? "Excluindo..."
+                              : "Excluir"}
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

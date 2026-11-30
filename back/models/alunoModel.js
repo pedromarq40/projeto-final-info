@@ -41,6 +41,61 @@ class AlunoModel extends BaseModel {
         const senhaHash = await bcrypt.hash(senha, 10);
         return senhaHash
     }
+
+    async deletarComDependencias(CPF) {
+
+        try {
+        
+            const [alunos] = await this.db.execute(
+                'SELECT CPF FROM aluno WHERE CPF = ?',
+                [CPF]
+            )
+            if (alunos.length === 0) {
+                await this.db.rollback()
+                return { affectedRows: 0 }
+            }
+
+            const [fichas] = await this.db.execute(
+                'SELECT id_ficha FROM FichaDeTreino WHERE CPF = ?',
+                [CPF]
+            )
+            const idsFichas = fichas.map(({ id_ficha }) => id_ficha)
+
+            if (idsFichas.length > 0) {
+                const placeholders = idsFichas.map(() => '?').join(', ')
+                await this.db.execute(
+                    `DELETE FROM ExercicioFicha WHERE id_ficha IN (${placeholders})`,
+                    idsFichas
+                )
+                await this.db.execute(
+                    `DELETE FROM RegistroDeTreino WHERE id_ficha IN (${placeholders})`,
+                    idsFichas
+                )
+                await this.db.execute(
+                    `DELETE FROM FichaDeTreino WHERE id_ficha IN (${placeholders})`,
+                    idsFichas
+                )
+            }
+
+            await this.db.execute(
+                'DELETE FROM assinatura WHERE CPF = ?',
+                [CPF]
+            )
+            const [resultado] = await this.db.execute(
+                'DELETE FROM aluno WHERE CPF = ?',
+                [CPF]
+            )
+
+            await this.db.commit()
+            return resultado
+        } catch (err) {
+            await this.db.rollback()
+            throw new Error(`Erro ao excluir aluno: ${err.message}`)
+        } finally {
+            this.db.release()
+        }
+    }
+
     async atualizarDados(CPF, dados) {
     const camposPermitidos = [
         'nome_completo',

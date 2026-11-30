@@ -179,39 +179,50 @@ class AlunoController extends BaseController {
 }
 
     static async deletar(req, res) {
-    try {
-        if (req.user.role !== 'aluno') {
-            return res.status(403).json({
-                error: 'Acesso permitido somente para alunos'
+        const ehAdmin = req.user?.role === 'admin'
+        const CPF = ehAdmin ? req.query.CPF : req.user?.id
+
+        if (
+            !CPF ||
+            (!ehAdmin &&
+                (req.user?.role !== 'aluno' ||
+                    (req.query.CPF && req.query.CPF !== req.user.id)))
+        ) {
+            return res.status(ehAdmin ? 400 : 403).json({
+                error: ehAdmin
+                    ? 'Informe o CPF do aluno.'
+                    : 'Você não tem permissão para excluir esta conta.'
             })
         }
 
-        const resultado = await this.model.deletar({
-            CPF: req.user.id
-        })
+        try {
+            const resultado = await this.model.deletarComDependencias(CPF)
 
-        if (resultado.affectedRows === 0) {
-            return res.status(404).json({
-                error: 'Aluno não encontrado'
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    error: 'Aluno não encontrado.'
+                })
+            }
+
+            if (!ehAdmin) {
+                res.clearCookie('token', {
+                    httpOnly: true,
+                    secure: true,
+                    sameSite: 'strict'
+                })
+            }
+
+            res.status(200).json({
+                message: ehAdmin
+                    ? 'Aluno excluído com sucesso.'
+                    : 'Conta excluída com sucesso.'
+            })
+        } catch (err) {
+            res.status(500).json({
+                error: err.message
             })
         }
-
-        res.clearCookie('token', {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'strict'
-})
-
-res.status(200).json({
-    message: 'Conta excluída com sucesso'
-})
-
-    } catch (err) {
-        res.status(500).json({
-            error: err.message
-        })
     }
-}
 }
 
 export default AlunoController

@@ -16,6 +16,33 @@ const formularioVazio = {
 const inputClass =
   "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#a6ee1f]"
 
+function formatarData(data) {
+  if (!data) return "—"
+  const dataValida = data instanceof Date ? data : new Date(data)
+  return Number.isNaN(dataValida.getTime())
+    ? "—"
+    : dataValida.toLocaleDateString("pt-BR", { timeZone: "UTC" })
+}
+
+function formatarMes(data) {
+  if (!data) return "—"
+  const [ano, mes] = String(data).slice(0, 7).split("-").map(Number)
+  if (!ano || !mes) return "—"
+
+  return new Date(Date.UTC(ano, mes - 1, 1)).toLocaleDateString("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+}
+
+function formatarValor(valor) {
+  return Number(valor).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  })
+}
+
 export default function AlunosAdmin({ user, setUser }) {
   const [alunos, setAlunos] = useState([])
   const [busca, setBusca] = useState("")
@@ -28,7 +55,14 @@ export default function AlunosAdmin({ user, setUser }) {
   const [salvando, setSalvando] = useState(false)
   const [erroCadastro, setErroCadastro] = useState("")
   const [mensagem, setMensagem] = useState("")
+  const [alunoFinanceiro, setAlunoFinanceiro] = useState(null)
+  const [mensalidades, setMensalidades] = useState([])
+  const [carregandoMensalidades, setCarregandoMensalidades] = useState(false)
+  const [erroMensalidades, setErroMensalidades] = useState("")
+  const [paginaMensalidades, setPaginaMensalidades] = useState(1)
+  const [excluindoCPF, setExcluindoCPF] = useState(null)
   const limite = 10
+  const limiteMensalidades = 5
 
   useEffect(() => {
     let ativo = true
@@ -56,6 +90,40 @@ export default function AlunosAdmin({ user, setUser }) {
       ativo = false
     }
   }, [versaoLista])
+
+  useEffect(() => {
+    if (!alunoFinanceiro) return
+
+    let ativo = true
+    async function carregarMensalidades() {
+      try {
+        const { data } = await api.get("/mensalidades/alunos")
+        if (ativo) {
+          setMensalidades(
+            data.filter(
+              (mensalidade) =>
+                mensalidade.CPF === alunoFinanceiro.CPF &&
+                mensalidade.data_geracao,
+            ),
+          )
+        }
+      } catch (error) {
+        if (ativo) {
+          setErroMensalidades(
+            error.response?.data?.error ||
+              "Não foi possível carregar as mensalidades deste aluno.",
+          )
+        }
+      } finally {
+        if (ativo) setCarregandoMensalidades(false)
+      }
+    }
+
+    carregarMensalidades()
+    return () => {
+      ativo = false
+    }
+  }, [alunoFinanceiro])
 
   function alterarFormulario(event) {
     const { name, value } = event.target
@@ -89,6 +157,39 @@ export default function AlunosAdmin({ user, setUser }) {
     }
   }
 
+  function abrirMensalidades(aluno) {
+    setMensalidades([])
+    setPaginaMensalidades(1)
+    setErroMensalidades("")
+    setCarregandoMensalidades(true)
+    setAlunoFinanceiro(aluno)
+  }
+
+  async function excluirAluno(aluno) {
+    const confirmado = window.confirm(
+      `Excluir permanentemente o aluno ${aluno.nome_completo} e seus registros relacionados?`,
+    )
+    if (!confirmado) return
+
+    setExcluindoCPF(aluno.CPF)
+    setErro("")
+    setMensagem("")
+    try {
+      await api.delete("/alunos", {
+        params: { CPF: aluno.CPF },
+      })
+      setAlunos((atuais) => atuais.filter((item) => item.CPF !== aluno.CPF))
+      setMensagem("Aluno excluído com sucesso.")
+      if (alunoFinanceiro?.CPF === aluno.CPF) setAlunoFinanceiro(null)
+    } catch (error) {
+      setErro(
+        error.response?.data?.error || "Não foi possível excluir o aluno.",
+      )
+    } finally {
+      setExcluindoCPF(null)
+    }
+  }
+
   const termo = busca.trim().toLocaleLowerCase("pt-BR")
   const filtrados = alunos.filter((aluno) =>
     [aluno.nome_completo, aluno.CPF, aluno.email].some((valor) =>
@@ -100,6 +201,17 @@ export default function AlunosAdmin({ user, setUser }) {
   const alunosPaginados = filtrados.slice(
     (paginaAtual - 1) * limite,
     paginaAtual * limite,
+  )
+  const totalPaginasMensalidades = Math.ceil(
+    mensalidades.length / limiteMensalidades,
+  )
+  const paginaMensalidadesAtual = Math.min(
+    paginaMensalidades,
+    Math.max(totalPaginasMensalidades, 1),
+  )
+  const mensalidadesPaginadas = mensalidades.slice(
+    (paginaMensalidadesAtual - 1) * limiteMensalidades,
+    paginaMensalidadesAtual * limiteMensalidades,
   )
 
   return (
@@ -159,7 +271,7 @@ export default function AlunosAdmin({ user, setUser }) {
 
           {alunosPaginados.length > 0 && (
             <div className="mt-8 overflow-x-auto rounded-2xl bg-white shadow-sm">
-              <table className="w-full min-w-[700px] text-left text-sm">
+              <table className="w-full min-w-[900px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#111310]/10 text-[11px] font-bold uppercase tracking-widest text-[#111310]/50">
                     <th className="px-5 py-4">Nome</th>
@@ -167,6 +279,7 @@ export default function AlunosAdmin({ user, setUser }) {
                     <th className="px-5 py-4">E-mail</th>
                     <th className="px-5 py-4">Telefone</th>
                     <th className="px-5 py-4">Cadastro</th>
+                    <th className="px-5 py-4">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -176,12 +289,27 @@ export default function AlunosAdmin({ user, setUser }) {
                       <td className="px-5 py-4">{aluno.CPF}</td>
                       <td className="px-5 py-4">{aluno.email}</td>
                       <td className="px-5 py-4">{aluno.telefone}</td>
+                      <td className="px-5 py-4">{formatarData(aluno.data_criacao)}</td>
                       <td className="px-5 py-4">
-                        {aluno.data_criacao
-                          ? new Date(aluno.data_criacao).toLocaleDateString("pt-BR", {
-                              timeZone: "UTC",
-                            })
-                          : "—"}
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => abrirMensalidades(aluno)}
+                            className="whitespace-nowrap rounded-lg border border-[#111310]/15 px-3 py-2 text-xs font-bold hover:bg-gray-100"
+                          >
+                            Mensalidades
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => excluirAluno(aluno)}
+                            disabled={excluindoCPF === aluno.CPF}
+                            className="whitespace-nowrap rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {excluindoCPF === aluno.CPF
+                              ? "Excluindo..."
+                              : "Excluir"}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -379,6 +507,135 @@ export default function AlunosAdmin({ user, setUser }) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {alunoFinanceiro && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mensalidades-aluno-titulo"
+            className="my-auto max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <h2 id="mensalidades-aluno-titulo" className="text-2xl font-bold">
+                  Mensalidades
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Aluno: {alunoFinanceiro.nome_completo}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAlunoFinanceiro(null)}
+                className="rounded-lg px-3 py-1 text-xl text-gray-500 hover:bg-gray-100"
+                aria-label="Fechar mensalidades"
+              >
+                ×
+              </button>
+            </div>
+
+            {erroMensalidades && (
+              <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                {erroMensalidades}
+              </p>
+            )}
+            {carregandoMensalidades ? (
+              <p className="rounded-xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+                Carregando mensalidades...
+              </p>
+            ) : !erroMensalidades && mensalidades.length === 0 ? (
+              <p className="rounded-xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+                Nenhuma mensalidade registrada para este aluno.
+              </p>
+            ) : (
+              <>
+                <div className="overflow-x-auto rounded-xl border border-gray-100">
+                  <table className="w-full min-w-[720px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                        <th className="px-4 py-3">Mês</th>
+                        <th className="px-4 py-3">Plano</th>
+                        <th className="px-4 py-3">Valor</th>
+                        <th className="px-4 py-3">Vencimento</th>
+                        <th className="px-4 py-3">Pagamento</th>
+                        <th className="px-4 py-3">Situação</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mensalidadesPaginadas.map((mensalidade) => (
+                        <tr
+                          key={`${mensalidade.data_geracao}-${mensalidade.id_plano}`}
+                          className="border-b border-gray-100 last:border-0"
+                        >
+                          <td className="px-4 py-3 capitalize">
+                            {formatarMes(mensalidade.data_geracao)}
+                          </td>
+                          <td className="px-4 py-3">{mensalidade.plano || "—"}</td>
+                          <td className="px-4 py-3">
+                            {formatarValor(mensalidade.valor)}
+                          </td>
+                          <td className="px-4 py-3">
+                            {formatarData(mensalidade.vencimento)}
+                          </td>
+                          <td className="px-4 py-3">
+                            {formatarData(mensalidade.data_pagamento)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                mensalidade.status === "paga"
+                                  ? "bg-green-50 text-green-700"
+                                  : mensalidade.status === "atrasada"
+                                    ? "bg-red-50 text-red-700"
+                                    : mensalidade.status === "cancelada"
+                                      ? "bg-gray-100 text-gray-600"
+                                      : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {mensalidade.status === "paga"
+                                ? "Paga"
+                                : mensalidade.status === "atrasada"
+                                  ? "Atrasada"
+                                  : mensalidade.status === "cancelada"
+                                    ? "Cancelada"
+                                    : "Pendente"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {totalPaginasMensalidades > 1 && (
+                  <div className="mt-5 flex items-center justify-end gap-3">
+                    <span className="text-sm text-[#111310]/60">
+                      Página {paginaMensalidadesAtual} de {totalPaginasMensalidades}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={paginaMensalidadesAtual <= 1}
+                      onClick={() => setPaginaMensalidades((atual) => atual - 1)}
+                      className="rounded-xl border border-[#111310]/10 px-4 py-2 text-sm font-semibold hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Anterior
+                    </button>
+                    <button
+                      type="button"
+                      disabled={paginaMensalidadesAtual >= totalPaginasMensalidades}
+                      onClick={() => setPaginaMensalidades((atual) => atual + 1)}
+                      className="rounded-xl border border-[#111310]/10 px-4 py-2 text-sm font-semibold hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Próxima
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       )}

@@ -61,6 +61,24 @@ class ProfessorController extends BaseController {
         }
     }
 
+    static async deletar(req, res) {
+        const { CPF } = req.query
+        if (typeof CPF !== 'string' || CPF.length !== 11) {
+            return res.status(400).json({ error: 'Informe um CPF válido.' })
+        }
+
+        try {
+            const resultado = await this.model.deletar({ CPF })
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({ error: 'Professor não encontrado.' })
+            }
+
+            res.json({ message: 'Professor excluído com sucesso.' })
+        } catch (err) {
+            res.status(500).json({ error: err.message })
+        }
+    }
+
     static async logoutProfessor(req, res) {
         res.clearCookie('token', {
             httpOnly: true,
