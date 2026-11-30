@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS professor(
 );
 CREATE TABLE IF NOT EXISTS aluno(
     CPF VARCHAR(11) PRIMARY KEY,
-    altura DECIMAL(5, 2) NOT NULL,
-    peso DECIMAL(5, 2) NOT NULL,
+    altura DECIMAL(5, 2) NOT NULL CHECK (altura > 0),
+    peso DECIMAL(5, 2) NOT NULL CHECK (peso > 0),
     problemas_saude VARCHAR(50),
     email VARCHAR(35) NOT NULL UNIQUE,
     nome_completo VARCHAR(40) NOT NULL,
@@ -53,10 +53,10 @@ CREATE TABLE IF NOT EXISTS RegistroDeTreino(
 CREATE TABLE IF NOT EXISTS ExercicioFicha(
     id_exercicio INT NOT NULL,
     id_ficha INT NOT NULL,
-    carga DECIMAL(6, 2) NOT NULL,
-    series INT NOT NULL,
-    repeticoes INT NOT NULL,
-    ordem INT NOT NULL,
+    carga DECIMAL(6, 2) NOT NULL CHECK (carga >= 0),
+    series INT NOT NULL CHECK(series >= 0),
+    repeticoes INT NOT NULL CHECK(repeticoes >= 0),
+    ordem INT NOT NULL CHECK(ordem > 0),
     PRIMARY KEY(id_exercicio, id_ficha),
     UNIQUE(id_ficha, ordem),
     FOREIGN KEY (id_exercicio) REFERENCES exercicio(id_exercicio),
@@ -65,9 +65,9 @@ CREATE TABLE IF NOT EXISTS ExercicioFicha(
 CREATE TABLE IF NOT EXISTS ExercicioRealizado(
     id_registro INT NOT NULL,
     id_exercicio INT NOT NULL,
-    carga_realizada DECIMAL(6, 2) NOT NULL,
-    series_realizadas INT NOT NULL,
-    repeticoes_realizadas INT NOT NULL,
+    carga_realizada DECIMAL(6, 2) NOT NULL CHECK (carga_realizada >= 0),
+    series_realizadas INT NOT NULL CHECK (series_realizadas > 0),
+    repeticoes_realizadas INT NOT NULL CHECK (repeticoes_realizadas > 0),
     concluido BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(id_registro, id_exercicio),
     FOREIGN KEY (id_registro) REFERENCES RegistroDeTreino(id_registro) ON DELETE CASCADE,
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS ExercicioRealizado(
 );
 CREATE TABLE IF NOT EXISTS plano(
     id_plano INT PRIMARY KEY AUTO_INCREMENT,
-    valor_mensal DECIMAL(10, 2) NOT NULL,
+    valor_mensal DECIMAL(10, 2) NOT NULL CHECK (valor_mensal >= 0),
     nome VARCHAR(15) NOT NULL,
     efetivo BOOLEAN NOT NULL DEFAULT TRUE
 );
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS mensalidade(
     data_geracao DATETIME(6) NOT NULL,
     CPF VARCHAR(11) NOT NULL,
     id_plano INT NOT NULL,
-    valor DECIMAL(10, 2) NOT NULL,
+    valor DECIMAL(10, 2) NOT NULL CHECK (valor >= 0),
     vencimento DATE NOT NULL,
     data_pagamento DATE,
     status ENUM('pendente', 'paga', 'cancelada') DEFAULT 'pendente',
