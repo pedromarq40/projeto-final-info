@@ -26,3 +26,7 @@ mensalidade atrasda. Aluno agora tem: assinatura de plano e troca de assinatura,
 **Data**: 28/11/2026<br>
 **Tarefa**: Implementação da funcionalidade "esqueci a senha"<br>
 **Descrição**: Ao esquecer a senha, o usuário insere o email da conta e receberá uma mensagem com a nova senha. Ao entrar na plataforma ele pode alterar a senha para a que desejar.<br><hr>
+
+**Data**: 30/11/2026<br>
+**Tarefa**: Aluno com mensalidade atrasada extrapolando uma certa tolerância não pode registrar treino<br>
+**Descrição**: Proibição aplicada tanto no frontend quanto na rota do backend(por middleware)<br><hr>
