@@ -1,30 +1,30 @@
-
-import Aside from '../components/Aside.jsx'
-import { Link } from 'react-router-dom'
-import useRegistrosDeTreino from '../hooks/useRegistrosDeTreino.js'
+import Aside from "../components/Aside.jsx";
+import { Link } from "react-router-dom";
+import useRegistrosDeTreino from "../hooks/useRegistrosDeTreino.js";
 import {
   calcularEstatisticasTreino,
   formatarDuracao,
-} from '../utils/treinos.js'
+} from "../utils/treinos.js";
 
 export default function Home({ user, setUser }) {
   const { registros, carregando, erro } = useRegistrosDeTreino(
     user.role === "aluno",
-  )
-  const estatisticas = calcularEstatisticasTreino(registros)
-  const primeiroNome = user.nome_completo?.split(" ")[0] || "Aluno"
+  );
+  const estatisticas = calcularEstatisticasTreino(registros);
+  const primeiroNome = user.nome_completo?.split(" ")[0] || "Aluno";
 
-  const iniciais = user.nome_completo
-    ?.split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("") || "AL"
+  const iniciais =
+    user.nome_completo
+      ?.split(" ")
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("") || "AL";
 
   const hoje = new Date().toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
     month: "long",
-  })
+  });
 
   const secoesAluno = [
     {
@@ -57,8 +57,70 @@ export default function Home({ user, setUser }) {
       descricao: "Confira sua assinatura e os planos disponíveis.",
       rota: "/aluno/plano",
     },
-  ]
+  ];
+  const textosHome = {
+    aluno:
+      "Bem-vindo ao PulsoFit. Aqui você pode acompanhar sua rotina de treinos, consultar suas informações e gerenciar sua experiência na academia.",
 
+    professor:
+      "Bem-vindo ao PulsoFit. Acompanhe seus alunos, crie fichas de treino personalizadas e auxilie na evolução de cada aluno.",
+
+    admin:
+      "Bem-vindo ao painel administrativo do PulsoFit. Gerencie os usuários e acompanhe a organização da academia.",
+  };
+
+  const secoesProfessor = [
+    {
+      titulo: "Acompanhe seus alunos",
+      descricao:
+        "Consulte seus alunos, crie fichas de treino e acompanhe suas mensalidades.",
+      rota: "/professor/alunos",
+    },
+    {
+      titulo: "Exercícios",
+      descricao:
+        "Cadastre e gerencie os exercícios disponíveis para as fichas de treino.",
+      rota: "/professor/exercicios",
+    },
+    {
+      titulo: "Planos",
+      descricao: "Consulte e gerencie os planos disponíveis na academia.",
+      rota: "/professor/planos",
+    },
+  ];
+
+  const secoesAdmin = [
+    {
+      titulo: "Alunos",
+      descricao: "Gerencie os alunos cadastrados no sistema.",
+      rota: "/admin/alunos",
+    },
+    {
+      titulo: "Professores",
+      descricao: "Gerencie os profissionais da academia.",
+      rota: "/admin/professores",
+    },
+    {
+      titulo: "Exercícios",
+      descricao: "Gerencie os exercícios disponíveis.",
+      rota: "/professor/exercicios",
+    },
+    {
+      titulo: "Planos",
+      descricao: "Gerencie os planos da academia.",
+      rota: "/professor/planos",
+    },
+    {
+      titulo: "Relatórios",
+      descricao: "Consulte os relatórios e informações da academia.",
+      rota: "/admin/relatorios",
+    },
+    {
+      titulo: "Configurações",
+      descricao: "Gerencie as configurações do sistema.",
+      rota: "/admin/configuracoes",
+    },
+  ];
   const perfil = (
     <>
       <div className="text-right">
@@ -72,7 +134,7 @@ export default function Home({ user, setUser }) {
         {iniciais}
       </div>
     </>
-  )
+  );
 
   return (
     <div className="flex min-h-screen bg-[#f3f5ef] pb-20 text-[#172016] md:pb-0">
@@ -108,11 +170,8 @@ export default function Home({ user, setUser }) {
               <h2 className="text-4xl font-extrabold leading-tight sm:text-5xl">
                 Olá, {primeiroNome}!
               </h2>
-
               <p className="mt-5 max-w-lg text-base leading-7 text-white/75">
-                Bem-vindo ao PulsoFit. Aqui você pode acompanhar sua rotina
-                de treinos, consultar suas informações e gerenciar sua
-                experiência na academia.
+                {textosHome[user.role]}
               </p>
             </div>
 
@@ -159,9 +218,7 @@ export default function Home({ user, setUser }) {
                       <p className="mt-2 text-3xl font-bold">
                         {estatisticas.duracaoMediaSegundos == null
                           ? "—"
-                          : formatarDuracao(
-                              estatisticas.duracaoMediaSegundos,
-                            )}
+                          : formatarDuracao(estatisticas.duracaoMediaSegundos)}
                       </p>
                     </article>
                     <article className="rounded-2xl border border-[#dfe5d7] bg-white p-5">
@@ -256,14 +313,43 @@ export default function Home({ user, setUser }) {
               </section>
             </>
           ) : (
-            <div className="mt-8 rounded-2xl border border-[#dfe5d7] bg-white p-6">
-              <p className="text-sm font-semibold text-[#5a8a0f]">
-                SUA JORNADA COMEÇA AQUI
-              </p>
-              <p className="mt-2 text-sm leading-6 text-gray-500">
-                Utilize o menu lateral para navegar pelo sistema.
-              </p>
-            </div>
+            <section className="mt-8">
+              <h2 className="mb-4 text-xl font-bold">
+                {user.role === "professor"
+                  ? "Área do professor"
+                  : "Área administrativa"}
+              </h2>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {(user.role === "professor"
+                  ? secoesProfessor
+                  : secoesAdmin
+                ).map((secao) => (
+                  <Link
+                    key={secao.rota}
+                    to={secao.rota}
+                    className="group rounded-2xl border border-[#dfe5d7] bg-white p-6 transition hover:-translate-y-1 hover:border-[#a6ee1f] hover:shadow-md"
+                  >
+                    <span className="text-sm font-semibold text-[#5a8a0f]">
+                      {user.role === "professor"
+                        ? "ÁREA DO PROFESSOR"
+                        : "ADMINISTRAÇÃO"}
+                    </span>
+
+                    <h3 className="mt-3 flex items-center justify-between gap-3 text-lg font-bold">
+                      {secao.titulo}
+                      <span className="text-[#5a8a0f] transition-transform group-hover:translate-x-1">
+                        →
+                      </span>
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-6 text-gray-500">
+                      {secao.descricao}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
 
           <footer className="mt-10 border-t border-[#172016]/10 pt-6 text-center text-xs text-gray-400">
@@ -272,5 +358,5 @@ export default function Home({ user, setUser }) {
         </main>
       </div>
     </div>
-  )
+  );
 }

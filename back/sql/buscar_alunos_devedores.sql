@@ -1,6 +1,7 @@
 SELECT a.CPF,
     a.nome_completo,
     COUNT(*) AS mensalidades_atrasadas,
+    MIN(m.vencimento) AS vencimento,
     SUM(m.valor) AS valor_atrasado
 FROM aluno a
 JOIN mensalidade m ON m.CPF = a.CPF
